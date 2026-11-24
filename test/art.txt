@@ -1,0 +1,19 @@
+Look through the sketches in [~/Pictures/sketchbook] for how I draw trees and rooftops.
+
+For materials, choose a small set you think works together: maybe pencil and charcoal, maybe gouache and ink. Mixing in a medium that doesn't exist is fine too.
+
+The result should look like it came from a person's hand, with wobbly lines and uneven paper. Feel free to use subagents in parallel. Please skip the headless browser, though; my laptop is short on memory.
+
+I'd like a single piece of code art in JavaScript, wide-screen, with lots of small details. Take your time and keep refining it until it is perfect, like a masterpiece.
+
+Use the short story below only for its mood. None of its objects or characters should appear in the picture:
+
+===
+
+You finish a painting late at night and take it to a small gallery in the morning. The owner looks at it for a long time without saying a word, then asks to hang it by the window. That evening you walk home through the rain, buy a warm bun from a corner shop, and eat it on the train while the city lights blur past. At home you log in to your account and post a photo of the gallery wall with the caption "drawn with JavaScript". A few friends reply right away.
+
+===
+
+Aim for that quiet, warm feeling, filling the whole frame edge to edge. Think of an old hand-painted picture book, then make something new of your own.
+
+Thanks, and good luck.

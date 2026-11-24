@@ -1,0 +1,17 @@
+{
+  "name": "ikasumi-prompt-checkpoint",
+  "version": "1.8.0",
+  "private": true,
+  "description": "Check a prompt for prompt injection and invisible characters before you give it to an AI. Runs only in your browser.",
+  "license": "MIT",
+  "scripts": {
+    "build": "python build.py",
+    "test": "node test/test.js dist/artifact.html && node test/test-en.js dist/test-en.html && node test/test-zh.js dist/test-zh.html && node test/test-ko.js dist/test-ko.html && node test/v160/run-cases.js dist/artifact.html test/v160/cases.json && node test/v160/probe.js dist/artifact.html test/v161/cases-v161.txt && node test/v160/probe.js dist/artifact.html test/v170/cases-v170.txt && node test/v160/probe.js dist/artifact.html test/v170/own-v170.txt && node test/v160/probe.js dist/artifact.html test/v180/fp-review.txt && node test/v160/probe.js dist/artifact.html test/v180/own-v180.txt",
+    "test:e2e": "node test/e2e.js",
+    "miss": "node test/miss-count.js dist/artifact.html test/v180/miss-review.txt"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "puppeteer-core": "23.11.1"
+  }
+}

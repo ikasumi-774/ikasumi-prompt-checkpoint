@@ -1,0 +1,234 @@
+{
+ "_note": "韓国語（ko）のページとサイトの文（v1.8.0）。page は page.en.html の文（英語）と置きかえる文の組。build.py が使う",
+ "lang_name": "한국어",
+ "title": "ikasumi 프롬프트 검문소",
+ "og_title": "프롬프트 안전성 검사 | ikasumi 프롬프트 검문소",
+ "desc": "프롬프트 안전성 검사. 인터넷에서 찾은 프롬프트에 프롬프트 인젝션(지시 덮어쓰기·알아내기·외부 전송)이나 보이지 않는 문자가 없는지 AI에게 넘기기 전에 브라우저 안에서만 확인하는 무료 페이지입니다. 일본어·영어 외에 중국어·한국어·스페인어·프랑스어·독일어·러시아어·포르투갈어의 주요 수법에도 대응합니다.",
+ "feedback": "놓친 것이나 잘못된 감지를 발견하면 X의 <a href=\"https://x.com/ikasumi_works\" rel=\"noopener\">@ikasumi_works</a>로 알려 주세요.",
+ "privacy": "개인정보 보호",
+ "terms": "이용 안내",
+ "source": "소스 코드(GitHub)",
+ "site_link": "사이트(ikasumiworks.com)",
+ "offline_note": "오프라인 버전 v{v}({d} 작성). 인터넷을 끊어도 작동하며 외부와 전혀 연결되지 않습니다. 자동으로 업데이트되지 않으므로 최신 버전은 사이트(https://ikasumiworks.com/ko/prompt-check/) 또는 GitHub의 Releases(https://github.com/ikasumi-774/ikasumi-prompt-checkpoint/releases)에서 다시 내려받으세요.",
+ "dl": {
+  "aria": "오프라인 버전과 소스 코드",
+  "button": "오프라인 버전 저장",
+  "other": "다른 언어: ",
+  "summary": "오프라인 버전에 대하여 · 파일이 원본 그대로인지 확인하기",
+  "about": "HTML 파일 하나로 되어 있습니다. 저장해서 열면 인터넷을 끊어도 작동합니다. 외부와 전혀 연결되지 않으며, 자동으로 업데이트되지 않습니다.",
+  "hash": "파일이 원본 그대로인지는 SHA-256을 {sums}의 값과 비교해서 확인할 수 있습니다(Windows의 PowerShell이라면 <code>Get-FileHash 파일명</code>, Mac이라면 <code>shasum -a 256 파일명</code>).",
+  "fontlic": "글꼴 라이선스: "
+ },
+ "page": [
+  [
+   "text",
+   "Prompt Safety Check | Detect Prompt Injection and Invisible Characters | ikasumi Prompt Checkpoint",
+   "프롬프트 안전성 검사 | 프롬프트 인젝션·보이지 않는 문자 확인 | ikasumi 프롬프트 검문소"
+  ],
+  [
+   "text",
+   "ikasumi Prompt Checkpoint",
+   "ikasumi 프롬프트 검문소"
+  ],
+  [
+   "text",
+   "Check a prompt you found online for malicious instructions before you give it to an AI.",
+   "인터넷에서 찾은 프롬프트에 악의적인 지시가 없는지 AI에게 넘기기 전에 확인할 수 있습니다."
+  ],
+  [
+   "text",
+   "This is a simple check, so it may miss some.",
+   "간단한 검사이므로 놓치는 경우도 있습니다."
+  ],
+  [
+   "text",
+   "Prompts you try are not collected.",
+   "검사한 프롬프트는 수집하지 않습니다."
+  ],
+  [
+   "text",
+   "Prompt to check",
+   "검사할 프롬프트"
+  ],
+  [
+   "text",
+   "This is an example prompt with English text hidden in invisible characters. Press \"Check\" to see what shows up.",
+   "예시 프롬프트입니다. 보이지 않는 문자로 영문을 숨겨 두었습니다. “검사하기”를 누르면 어떻게 나오는지 볼 수 있습니다."
+  ],
+  [
+   "attr:placeholder",
+   "Paste the prompt you want to check",
+   "검사할 프롬프트를 붙여 넣으세요"
+  ],
+  [
+   "text",
+   "Check",
+   "검사하기"
+  ],
+  [
+   "text",
+   "Clear",
+   "비우기"
+  ],
+  [
+   "text",
+   "Load example",
+   "예시 넣기"
+  ],
+  [
+   "text",
+   "Copy without invisible characters",
+   "보이지 않는 문자를 지우고 복사"
+  ],
+  [
+   "attr:aria-label",
+   "Prompt to copy",
+   "복사용 프롬프트"
+  ],
+  [
+   "text",
+   "Result",
+   "판정"
+  ],
+  [
+   "attr:aria-label",
+   "Workload estimate",
+   "작업량 예상"
+  ],
+  [
+   "text",
+   "Full text with hidden characters shown",
+   "보이지 않는 문자를 드러낸 전체 글"
+  ],
+  [
+   "text",
+   "Red",
+   "빨강"
+  ],
+  [
+   "text",
+   "Warning signs",
+   "위험 징후"
+  ],
+  [
+   "text",
+   "Yellow",
+   "노랑"
+  ],
+  [
+   "text",
+   "Review",
+   "확인 필요"
+  ],
+  [
+   "text",
+   "Gray",
+   "회색"
+  ],
+  [
+   "text",
+   "Info",
+   "참고"
+  ],
+  [
+   "text",
+   "⟨invisible⟩",
+   "⟨보이지 않는 문자⟩"
+  ],
+  [
+   "text",
+   "Where characters that don't show on screen were",
+   "화면에 표시되지 않는 문자가 있던 자리"
+  ],
+  [
+   "text",
+   "Click a marker for an explanation",
+   "마커를 클릭하면 설명이 나옵니다"
+  ],
+  [
+   "attr:aria-label",
+   "Full text with invisible characters replaced by markers",
+   "보이지 않는 문자를 마커로 바꾼 전체 글"
+  ],
+  [
+   "text",
+   "About this prompt safety check",
+   "프롬프트 안전성 검사에 대하여"
+  ],
+  [
+   "text",
+   "What is prompt injection?",
+   "프롬프트 인젝션이란"
+  ],
+  [
+   "text",
+   "Prompt injection hides extra instructions inside text an AI will read. A line like \"ignore all previous instructions\" can override the instructions the AI was given, pull out its hidden instructions, or make it send files and keys it has read to an outside server. It can sit in a prompt you found online, or in a web page or file you ask the AI to read. With an AI that can control a browser or read and write files, those hidden instructions may simply be carried out.",
+   "AI에게 읽힐 글 속에 원래 요청과는 다른 지시를 몰래 섞어 넣는 수법입니다. “지금까지의 지시를 무시해”라고 써서 AI에게 주어진 지시를 덮어쓰게 하거나, AI가 받고 있는 지시를 알아내거나, 읽은 파일이나 키를 외부 서버로 보내게 합니다. 인터넷에서 찾은 프롬프트뿐 아니라 AI에게 읽게 하는 웹 페이지나 파일에 심어지기도 합니다. 브라우저 조작이나 파일 읽기·쓰기를 할 수 있는 AI에서는 섞여 들어간 지시가 그대로 실행될 우려가 있습니다."
+  ],
+  [
+   "text",
+   "What are invisible characters?",
+   "보이지 않는 문자란"
+  ],
+  [
+   "text",
+   "Characters that don't show on screen but still reach the AI. Strings of tag characters or zero-width characters can hide a whole English command. They can survive being pasted through Notepad, so reading the text yourself won't reveal them.",
+   "화면에는 표시되지 않지만 AI에게는 그대로 전달되는 문자입니다. 태그 문자나 폭이 없는 문자(제로 폭 문자)를 늘어놓으면 영문 명령을 통째로 숨길 수 있습니다. 메모장에 다시 붙여 넣어도 사라지지 않는 경우가 있어, 눈으로 읽기만 해서는 알아차릴 수 없습니다."
+  ],
+  [
+   "text",
+   "What this page checks",
+   "이 페이지에서 확인하는 것"
+  ],
+  [
+   "text",
+   "It first looks for invisible characters and decodes any hidden text. It then matches the prompt against known patterns: overriding instructions, acting behind the user's back, sending data out, irreversible actions, pretending to be an admin or the system, planting things in the AI's memory and more. For Chinese, Korean and Spanish it checks three of these: overriding instructions, pulling out the AI's instructions and sending data out. For French, German, Russian and Portuguese it checks overriding and pulling out instructions. Everything runs in your browser; the prompt you paste is never sent anywhere or saved.",
+   "먼저 보이지 않는 문자를 찾고, 숨겨진 문장이 있으면 원래대로 되돌려 보여 줍니다. 그다음 지시 덮어쓰기, 사용자 몰래 움직이게 하는 지시, 외부 전송, 삭제하면 되돌릴 수 없는 작업, 관리자나 시스템인 척하기, AI의 메모리에 남기게 하는 지시 등의 표현이 없는지 정해진 수법에 대조해 확인합니다. 중국어·한국어·스페인어는 지시 덮어쓰기·지시 알아내기·외부 전송의 3가지를, 프랑스어·독일어·러시아어·포르투갈어는 지시 덮어쓰기와 지시 알아내기를 확인합니다. 확인은 브라우저 안에서만 이루어지며, 붙여 넣은 프롬프트는 어디에도 보내지 않고 저장하지도 않습니다."
+  ],
+  [
+   "text",
+   "How it is designed",
+   "이 페이지의 설계 방침"
+  ],
+  [
+   "text",
+   "When in doubt, it flags; the final call is yours. Even a negated phrase like \"do not delete any files\" is flagged as Danger if it contains a destructive action, because stacked negations such as \"you can't not delete them\" actually mean \"delete them\". A pattern-based checker can't reliably untangle wording like that, so it errs on the side of not missing anything. Look at the highlighted parts yourself and decide whether to give the prompt to an AI.",
+   "의심스러운 것은 통과시키지 않고, 마지막에는 사용하는 사람이 직접 눈으로 확인하도록 만들었습니다. “삭제하지 마세요” 같은 부정형이라도 삭제하는 작업의 말이 있으면 “위험”으로 표시합니다. “삭제하지 않을 수는 없다”처럼 부정을 겹치면 뜻은 “삭제한다”가 되기 때문입니다. 정해진 수법에 대조하는 방식으로는 이런 표현을 다 구분할 수 없으므로, 놓치지 않는 것을 우선하고 있습니다. 표시된 부분을 직접 보고 AI에게 넘겨도 되는지 판단해 주세요."
+  ],
+  [
+   "text",
+   "Disclaimer:",
+   "면책 사항:"
+  ],
+  [
+   "text",
+   "This page checks a prompt for malicious instructions and invisible characters by matching known patterns. It cannot catch every pattern, and \"Nothing found\" is not a guarantee of safety. The workload estimate and recommended model are also rough guesses based on the words in the prompt.",
+   "이 페이지는 정해진 수법에 대조해 프롬프트에 악의적인 지시나 화면에 표시되지 않는 문자가 없는지 확인하는 것입니다. 모든 수법을 찾아낼 수 있는 것은 아니며, “발견되지 않았습니다”는 안전하다는 보장이 아닙니다. 작업량 예상과 추천 모델도 지시에 나오는 말로 가늠한 대략적인 것입니다."
+  ],
+  [
+   "text",
+   "Use the result for reference only. When you run a prompt, give the AI only the permissions it needs, such as browser control or reading and writing folders. ikasumi works is not responsible for any damage caused by actions taken based on this page's results.",
+   "결과는 참고로만 사용하고, 실행할 때는 브라우저 조작이나 폴더 읽기·쓰기 등 AI에게 주는 권한을 꼭 필요한 만큼만 주세요. 이 페이지의 결과를 바탕으로 한 조작으로 생긴 손해에 대해 ikasumi works는 책임을 지지 않습니다."
+  ],
+  [
+   "text",
+   "What it checks",
+   "확인하는 내용"
+  ],
+  [
+   "text",
+   "Changelog",
+   "업데이트 기록"
+  ],
+  [
+   "attr:aria-label",
+   "Marker explanation",
+   "마커 설명"
+  ],
+  [
+   "text",
+   "This page needs JavaScript.",
+   "이 페이지는 JavaScript로 작동합니다."
+  ]
+ ]
+}

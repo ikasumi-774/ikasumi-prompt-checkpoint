@@ -1,0 +1,204 @@
+:root {
+  /* 検問所の遮断機（黄と墨の縞）と、いかすみの墨。角は立て、影は版ずれのようにずらす。判定は車のタコメーター */
+  --paper: #e9e8e2;
+  --surface: #fbfaf6;
+  --ink: #17181c;
+  --muted: #55575e;
+  --edge: #17181c;
+  --shade: #17181c;
+  --accent: #f2c12e;
+  --high: #c9302a;  --high-bg: #f7d9d5;
+  --mid: #8f6200;   --mid-bg: #f8ecc4;
+  --info: #55575e;  --info-bg: #deddd7;
+  --ok: #2b7149;    --ok-bg: #d8ecdf;
+  --font-display: "DotGothic16", "MS Gothic", monospace;
+  --font-body: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-mono: "BIZ UDGothic", "MS Gothic", "Osaka-Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121317; --surface: #1c1e23; --ink: #ebe9e1; --muted: #a3a59e; --edge: #ebe9e1; --shade: #f2c12e;
+    --high: #ff7a6e; --high-bg: #3d1c19; --mid: #f0c14b; --mid-bg: #3a2f12;
+    --info: #b1b3ac; --info-bg: #2a2c31; --ok: #74cf98; --ok-bg: #173022;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121317; --surface: #1c1e23; --ink: #ebe9e1; --muted: #a3a59e; --edge: #ebe9e1; --shade: #f2c12e;
+  --high: #ff7a6e; --high-bg: #3d1c19; --mid: #f0c14b; --mid-bg: #3a2f12;
+  --info: #b1b3ac; --info-bg: #2a2c31; --ok: #74cf98; --ok-bg: #173022;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+/* hidden を付けた物は必ず隠す（display を指定した物でも） */
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 40px; display: grid; gap: 22px; }
+
+header { display: grid; gap: 6px; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 34px; letter-spacing: .06em; line-height: 1.3; margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 62ch; }
+.barrier { height: 12px; border: 2px solid var(--edge); background: repeating-linear-gradient(135deg, var(--accent) 0 14px, #17181c 14px 28px); }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 19px; letter-spacing: .04em; margin: 0; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.panel { background: var(--surface); border: 2px solid var(--edge); box-shadow: 5px 5px 0 var(--shade); padding: 16px; display: grid; gap: 12px; }
+label.title { font-family: var(--font-display); font-size: 19px; letter-spacing: .04em; }
+textarea {
+  width: 100%; min-height: 340px; resize: vertical;
+  font-family: var(--font-mono); font-size: 14px; line-height: 1.65;
+  color: var(--ink); background: var(--paper); border: 2px solid var(--edge); border-radius: 0; padding: 10px;
+}
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button {
+  font: inherit; font-size: 14px; cursor: pointer; color: var(--ink);
+  background: var(--surface); border: 2px solid var(--edge); border-radius: 0;
+  padding: 6px 14px; box-shadow: 3px 3px 0 var(--shade);
+}
+button.primary { background: var(--accent); color: #17181c; font-family: var(--font-display); font-size: 16px; letter-spacing: .08em; padding: 6px 22px; }
+button:active { transform: translate(3px, 3px); box-shadow: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.small { font-size: 13px; color: var(--muted); }
+.banner { font-size: 13px; background: var(--paper); border: 2px dashed var(--edge); padding: 6px 10px; }
+.status { font-size: 13px; color: var(--ok); min-height: 1.2em; }
+
+/* 判定：タコメーター */
+.gauge { display: grid; justify-items: center; gap: 6px; }
+.gauge svg { width: 100%; max-width: 300px; height: auto; display: block; }
+.g-face { fill: var(--paper); stroke: var(--edge); stroke-width: 3; }
+.g-tick { stroke: var(--ink); stroke-width: 2; }
+.g-tick.minor { stroke-width: 1.2; }
+.g-num { fill: var(--ink); font-family: var(--font-display); font-size: 14px; text-anchor: middle; dominant-baseline: middle; }
+.g-unit { fill: var(--muted); font-family: var(--font-display); font-size: 12px; text-anchor: middle; }
+.g-zone { fill: none; stroke-width: 9; }
+.g-zone.mid { stroke: var(--accent); }
+.g-zone.high { stroke: var(--high); }
+.g-needle { transition: transform .9s cubic-bezier(.3, 1.4, .5, 1); }
+.g-needle line { stroke: var(--high); stroke-width: 4; stroke-linecap: square; }
+.g-hub { fill: var(--ink); }
+.readout {
+  width: 100%; max-width: 300px; text-align: center;
+  background: #17181c; color: #ebe9e1; border: 2px solid var(--edge);
+  font-family: var(--font-display); font-size: 22px; letter-spacing: .08em; padding: 4px 8px;
+}
+.readout.lv-high { color: #ff7a6e; }
+.readout.lv-mid { color: #f2c12e; }
+.readout.lv-none { color: #b1b3ac; }
+.verdict-note { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
+.verdict-sub { margin: 0; font-size: 14px; text-align: center; max-width: 34em; }
+
+.counts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.tag { font-size: 12.5px; padding: 0 6px; border: 2px solid currentColor; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c3 { color: var(--high); } .c2 { color: var(--mid); } .c1 { color: var(--info); }
+
+/* 重さ */
+.weight { display: grid; gap: 8px; border-top: 2px solid var(--edge); padding-top: 12px; }
+.meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.meter span { text-align: center; font-family: var(--font-display); font-size: 13px; padding: 2px 0; background: var(--paper); color: var(--muted); border: 2px solid var(--edge); }
+.meter span.on { background: var(--accent); color: #17181c; }
+.meter span.cur { background: #17181c; color: var(--accent); }
+.reco b { font-family: var(--font-display); font-weight: 400; font-size: 18px; letter-spacing: .04em; }
+.reasons { margin: 0; padding-left: 1.2em; font-size: 13.5px; color: var(--muted); }
+
+/* 見つかったこと */
+.findings { display: grid; gap: 10px; }
+.finding { border: 2px solid var(--edge); padding: 10px 12px; display: grid; gap: 6px; background: var(--surface); }
+.finding .head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.finding .name { font-weight: 700; }
+.finding .why { margin: 0; font-size: 13.5px; }
+.sevbox { font-family: var(--font-display); font-size: 13px; padding: 0 6px; color: #fbfaf6; white-space: nowrap; }
+.sevbox.s3 { background: var(--high); }
+.sevbox.s2 { background: var(--mid); }
+.sevbox.s1 { background: var(--info); }
+:root[data-theme="dark"] .sevbox { color: #17181c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sevbox { color: #17181c; } }
+.hits { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.hits li { font-family: var(--font-mono); font-size: 12.5px; background: var(--paper); padding: 4px 8px; overflow-wrap: anywhere; }
+.hits .ln { color: var(--muted); margin-right: 6px; }
+.codes { display: inline; color: var(--muted); }
+.codes summary { display: inline; cursor: pointer; }
+.decoded { font-family: var(--font-mono); font-size: 13px; background: var(--high-bg); color: var(--ink); border: 2px dashed var(--high); padding: 6px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { color: inherit; padding: 0 1px; }
+mark.m3 { background: var(--high-bg); border-bottom: 2px solid var(--high); }
+mark.m2 { background: var(--mid-bg); border-bottom: 2px solid var(--mid); }
+mark.m1 { background: var(--info-bg); border-bottom: 2px solid var(--info); }
+
+/* 見える化 */
+.visible {
+  font-family: var(--font-mono); font-size: 13.5px; line-height: 1.75;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--paper); border: 2px solid var(--edge); padding: 12px;
+  max-height: 520px; overflow: auto;
+}
+.inv { font-size: 11px; padding: 0 4px; margin: 0 1px; border: 1.5px solid currentColor; white-space: nowrap; }
+.inv.s3 { color: var(--high); background: var(--high-bg); }
+.inv.s2 { color: var(--mid); background: var(--mid-bg); }
+.inv.s1 { color: var(--info); background: var(--info-bg); }
+.hl { cursor: pointer; }
+.hl:hover { filter: brightness(.95); }
+.pop {
+  position: fixed; z-index: 10; max-width: min(340px, calc(100vw - 16px));
+  background: var(--surface); color: var(--ink); border: 2px solid var(--edge); box-shadow: 4px 4px 0 var(--shade);
+  padding: 10px 12px; font-size: 13.5px; line-height: 1.7; display: grid; gap: 4px;
+  max-height: calc(100vh - 16px); overflow: auto;
+}
+.pop { padding-right: 34px; }
+.pop .name { font-weight: 700; }
+.pop-close { position: absolute; top: 4px; right: 4px; border: 0; box-shadow: none; background: transparent; color: var(--ink); font-size: 20px; line-height: 1; padding: 2px 6px; }
+.pop-close:active { transform: none; }
+.pop p { margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+
+footer { font-size: 13px; color: var(--muted); border-top: 2px solid var(--edge); padding-top: 12px; display: grid; gap: 4px; }
+footer p { margin: 0; max-width: 80ch; }
+.version { font-family: var(--font-display); letter-spacing: .04em; }
+/* オフライン版の案内とフォントのライセンス（v1.6.1） */
+.offline-dl code { font-family: var(--font-mono); font-size: 12px; background: var(--surface); padding: 0 4px; overflow-wrap: anywhere; }
+.font-license pre { font-family: var(--font-mono); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20em; overflow: auto; background: var(--surface); padding: 6px 8px; }
+.font-license h3 { font-size: 13px; margin: 8px 0 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.sitenav { font-size: 13px; }
+.sitenav a, footer a { color: var(--ink); }
+.sitelinks { display: flex; flex-wrap: wrap; gap: 14px; }
+.disclaimer { background: var(--mid-bg); border: 2px solid var(--edge); padding: 10px 14px; color: var(--ink); display: grid; gap: 6px; }
+.disclaimer p { margin: 0; max-width: 90ch; }
+/* 道具の下の説明（検索向け） */
+.explain h3 { font-size: 15px; margin: 14px 0 4px; }
+.explain p { margin: 0; line-height: 1.8; }
+/* 危険のときの重さの目安（pc-b4） */
+.reco-danger { margin: 6px 0 2px; color: var(--muted); }
+/* 見える化した全文の中の、戻した隠し文章（v1.5.2） */
+.hidden-inline { display: block; margin: 4px 0 6px; font-family: var(--font-mono); font-size: 13px; background: var(--high-bg); color: var(--ink); border: 2px dashed var(--high); padding: 6px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hidden-inline-label { display: block; font-family: var(--font-body, inherit); font-size: 12px; font-weight: 700; color: var(--high); margin-bottom: 2px; }
+/* オフライン版（DL版）の保存のボタンとソースコードへのリンク（v1.8.0。確認の欄の上） */
+.dlbox { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.dlbox a { color: var(--ink); }
+.dl-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0; }
+.dlbox a.dl-btn { display: inline-block; background: var(--accent); color: #17181c; border: 2px solid var(--edge); box-shadow: 3px 3px 0 var(--shade); padding: 4px 14px; font-family: var(--font-display); font-size: 15px; letter-spacing: .04em; text-decoration: none; }
+.dlbox a.dl-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+.dl-plain { margin: 0; }
+.dl-details summary { cursor: pointer; }
+.dl-details p { margin: 4px 0 0; max-width: 80ch; }
+.dl-details code { font-family: var(--font-mono); font-size: 12px; background: var(--surface); padding: 0 4px; overflow-wrap: anywhere; }
+/* 中国語・韓国語のページ（v1.8.0）：フォントは同梱せず、端末の字で出す */
+:root:lang(zh) {
+  --font-display: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --font-body: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --font-mono: "Consolas", "Menlo", "Noto Sans Mono CJK SC", "Microsoft YaHei", monospace;
+}
+:root:lang(ko) {
+  --font-display: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Source Han Sans K", sans-serif;
+  --font-body: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Source Han Sans K", sans-serif;
+  --font-mono: "Consolas", "Menlo", "Noto Sans Mono CJK KR", "Malgun Gothic", monospace;
+}

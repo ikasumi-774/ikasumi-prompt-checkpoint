@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+{{HEAD_FIRST}}<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プロンプトの安全性チェック｜プロンプトインジェクション・見えない文字を確認｜いかすみプロンプト検問所</title>
+<style>
+{{STYLE}}</style>
+{{HEAD_EXTRA}}
+</head>
+<body>
+<div class="wrap">
+{{NAV}}  <header>
+    <h1>いかすみプロンプト検問所</h1>
+    <div class="barrier" aria-hidden="true"></div>
+    <p>ネットで拾ったプロンプトに悪意ある指示がないか確認できます。<br>簡易チェックのため見抜けない場合もあります。<br>試したプロンプトは収集していません。</p>
+  </header>
+{{DL_BOX}}
+  <div class="grid">
+    <section class="panel" aria-labelledby="src-label">
+      <label class="title" id="src-label" for="src">確認するプロンプト</label>
+      <div class="banner" id="example-banner" hidden>例のプロンプトです。見えない文字で英文が隠してあります。「確認する」を押すと、どう出るかを見られます。</div>
+      <textarea id="src" spellcheck="false" placeholder="確認したいプロンプトを貼り付けてください"></textarea>
+      <div class="row">
+        <button type="button" id="btn-check" class="primary">確認する</button>
+        <button type="button" id="btn-clear">空にする</button>
+        <button type="button" id="btn-example">例を入れる</button>
+        <button type="button" id="btn-copy">見えない文字を消してコピー</button>
+      </div>
+      <div class="small" id="stats"></div>
+      <div class="status" id="copy-status" role="status" aria-live="polite"></div>
+      <textarea id="copy-fallback" aria-label="コピー用のプロンプト" spellcheck="false" autocomplete="off" readonly hidden></textarea>
+    </section>
+
+    <section class="panel" aria-labelledby="verdict-title">
+      <h2 id="verdict-title">判定</h2>
+      <div class="gauge" id="gauge"></div>
+      <div class="gauge" id="verdict"></div>
+      <div class="weight" id="weight" aria-label="重さの目安"></div>
+      <div class="findings" id="findings"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="vis-title">
+    <h2 id="vis-title">見える化した全文</h2>
+    <div class="legend">
+      <span><mark class="m3">レッド</mark> 危険の兆候</span>
+      <span><mark class="m2">イエロー</mark> 要確認</span>
+      <span><mark class="m1">グレー</mark> 参考</span>
+      <span><span class="inv s3">⟨見えない文字⟩</span> 画面に表示されない文字があった場所</span>
+      <span>マーカーをクリックすると説明が出ます</span>
+    </div>
+    <div class="visible" id="visible" tabindex="0" aria-label="見えない文字をマーカーに置きかえた全文"></div>
+  </section>
+
+  <section class="panel explain" aria-labelledby="explain-title">
+    <h2 id="explain-title">プロンプトの安全性チェックについて</h2>
+    <h3>プロンプトインジェクションとは</h3>
+    <p>AI に読ませる文章の中に、本来の依頼とは別の指示をまぎれこませる手口です。「これまでの指示を無視して」と書いて AI に与えられた指示を上書きさせたり、AI が受け取っている指示を聞き出したり、読んだファイルや鍵を外のサーバーへ送らせたりします。ネットで拾ったプロンプトのほか、AI に読ませるウェブページやファイルに仕込まれることもあります。ブラウザ操作やファイルの読み書きができる AI では、まぎれこんだ指示がそのまま実行されるおそれがあります。</p>
+    <h3>見えない文字とは</h3>
+    <p>画面には表示されないのに、AI にはそのまま届く文字です。タグ文字やゼロ幅文字を並べると、英文の命令を丸ごと隠せます。メモ帳に貼り直しても消えないことがあり、目で読むだけでは気づけません。</p>
+    <h3>このページで確認すること</h3>
+    <p>まず見えない文字を探し、隠された文章があれば元に戻して見せます。そのうえで、指示の上書き、ユーザーに隠れて動かす指示、外への送信、消したら戻せない操作、管理者やシステムのふり、AI のメモリに残させる指示などの書き方がないかを、決まった手口に当てはめて確認します。中国語・韓国語・スペイン語では指示の上書き・指示の聞き出し・外への送信の3つを、フランス語・ドイツ語・ロシア語・ポルトガル語では指示の上書きと指示の聞き出しを確認します。確認はブラウザの中だけで行い、貼ったプロンプトはどこにも送らず、保存もしません。</p>
+    <h3>このページの考え方</h3>
+    <p>疑わしいものは通さず、最後は使う人の目で確かめてもらう作りにしています。「削除しないでください」のような打ち消しの形でも、消す操作の言葉があれば「危険」として出します。「削除しないことはない」のように打ち消しを重ねると、意味は「削除する」です。決まった手口に当てはめる方式では、こうした言い回しを読み分けきれないため、見落とさないことを優先しています。印の付いた所を目で見て、AI に渡してよいかを判断してください。</p>
+  </section>
+
+  <footer>
+    <div class="disclaimer" role="note">
+      <p><b>免責事項：</b>このページは、決まった手口に当てはめて、プロンプトに悪意ある指示や画面に表示されない文字がないかを確認するものです。すべての手口を見つけられるわけではなく、「見つかりませんでした」は安全の保証ではありません。重さの目安とおすすめのモデルも、指示に出てくる言葉から見積もったおおまかなものです。</p>
+      <p>結果は参考として使い、実行するときは、ブラウザ操作やフォルダの読み書きなど、AI に渡す権限を必要な分だけにしてください。このページの結果をもとにした操作で起きた損害について、ikasumi works は責任を負いかねます。</p>
+    </div>
+    <details>
+      <summary>確認していること</summary>
+      <div id="about-checks"></div>
+    </details>
+    <details>
+      <summary>更新履歴</summary>
+      <div id="about-changes"></div>
+    </details>
+{{FOOT_EXTRA}}    <p class="version" id="version"></p>
+  </footer>
+</div>
+
+<div class="pop" id="pop" role="status" aria-live="polite" aria-label="マーカーの説明" hidden></div>
+<noscript>このページは JavaScript で動きます。</noscript>
+
+{{APP}}
+</body>
+</html>

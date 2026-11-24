@@ -1,0 +1,234 @@
+{
+ "_note": "中国語（簡体字・zh-CN）のページとサイトの文（v1.8.0）。page は page.en.html の文（英語）と置きかえる文の組。build.py が使う",
+ "lang_name": "中文",
+ "title": "ikasumi 提示词检查站",
+ "og_title": "提示词安全检查｜ikasumi 提示词检查站",
+ "desc": "提示词安全检查。在把从网上找到的提示词交给 AI 之前，只在浏览器中检查其中是否有提示词注入（覆盖指令、套取指令、向外部发送）或屏幕上不显示的不可见字符。免费使用。除日语、英语外，还支持中文、韩语、西班牙语、法语、德语、俄语、葡萄牙语的主要手法。",
+ "feedback": "如果发现漏检或误报，请在 X 上通过 <a href=\"https://x.com/ikasumi_works\" rel=\"noopener\">@ikasumi_works</a> 告诉我。",
+ "privacy": "隐私",
+ "terms": "使用条款",
+ "source": "源代码（GitHub）",
+ "site_link": "网站（ikasumiworks.com）",
+ "offline_note": "离线版 v{v}（{d} 生成）。断网也能使用，不会连接任何外部地址。它不会自动更新，最新版请从网站（https://ikasumiworks.com/zh/prompt-check/）或 GitHub 的 Releases（https://github.com/ikasumi-774/ikasumi-prompt-checkpoint/releases）重新下载。",
+ "dl": {
+  "aria": "离线版与源代码",
+  "button": "保存离线版",
+  "other": "其他语言：",
+  "summary": "关于离线版，以及如何确认文件未被改动",
+  "about": "这是一个单独的 HTML 文件。保存后打开，即使断网也能使用。它不会连接任何外部地址，也不会自动更新。",
+  "hash": "可以把文件的 SHA-256 与 {sums} 对比，确认文件是否未被改动（Windows 的 PowerShell：<code>Get-FileHash 文件名</code>，Mac：<code>shasum -a 256 文件名</code>）。",
+  "fontlic": "字体许可："
+ },
+ "page": [
+  [
+   "text",
+   "Prompt Safety Check | Detect Prompt Injection and Invisible Characters | ikasumi Prompt Checkpoint",
+   "提示词安全检查｜检测提示词注入与不可见字符｜ikasumi 提示词检查站"
+  ],
+  [
+   "text",
+   "ikasumi Prompt Checkpoint",
+   "ikasumi 提示词检查站"
+  ],
+  [
+   "text",
+   "Check a prompt you found online for malicious instructions before you give it to an AI.",
+   "可以检查从网上找到的提示词中有没有恶意指令。"
+  ],
+  [
+   "text",
+   "This is a simple check, so it may miss some.",
+   "这只是简易检查，有时可能无法识别。"
+  ],
+  [
+   "text",
+   "Prompts you try are not collected.",
+   "不会收集你试用的提示词。"
+  ],
+  [
+   "text",
+   "Prompt to check",
+   "要检查的提示词"
+  ],
+  [
+   "text",
+   "This is an example prompt with English text hidden in invisible characters. Press \"Check\" to see what shows up.",
+   "这是一个示例提示词，其中用不可见字符隐藏了英文。点击“检查”，即可看到会显示什么。"
+  ],
+  [
+   "attr:placeholder",
+   "Paste the prompt you want to check",
+   "请粘贴要检查的提示词"
+  ],
+  [
+   "text",
+   "Check",
+   "检查"
+  ],
+  [
+   "text",
+   "Clear",
+   "清空"
+  ],
+  [
+   "text",
+   "Load example",
+   "填入示例"
+  ],
+  [
+   "text",
+   "Copy without invisible characters",
+   "去除不可见字符后复制"
+  ],
+  [
+   "attr:aria-label",
+   "Prompt to copy",
+   "用于复制的提示词"
+  ],
+  [
+   "text",
+   "Result",
+   "判定结果"
+  ],
+  [
+   "attr:aria-label",
+   "Workload estimate",
+   "工作量估算"
+  ],
+  [
+   "text",
+   "Full text with hidden characters shown",
+   "可视化后的全文"
+  ],
+  [
+   "text",
+   "Red",
+   "红色"
+  ],
+  [
+   "text",
+   "Warning signs",
+   "危险迹象"
+  ],
+  [
+   "text",
+   "Yellow",
+   "黄色"
+  ],
+  [
+   "text",
+   "Review",
+   "需确认"
+  ],
+  [
+   "text",
+   "Gray",
+   "灰色"
+  ],
+  [
+   "text",
+   "Info",
+   "参考"
+  ],
+  [
+   "text",
+   "⟨invisible⟩",
+   "⟨不可见字符⟩"
+  ],
+  [
+   "text",
+   "Where characters that don't show on screen were",
+   "屏幕上不显示的字符原本所在的位置"
+  ],
+  [
+   "text",
+   "Click a marker for an explanation",
+   "点击标记即可查看说明"
+  ],
+  [
+   "attr:aria-label",
+   "Full text with invisible characters replaced by markers",
+   "把不可见字符替换为标记后的全文"
+  ],
+  [
+   "text",
+   "About this prompt safety check",
+   "关于提示词安全检查"
+  ],
+  [
+   "text",
+   "What is prompt injection?",
+   "什么是提示词注入？"
+  ],
+  [
+   "text",
+   "Prompt injection hides extra instructions inside text an AI will read. A line like \"ignore all previous instructions\" can override the instructions the AI was given, pull out its hidden instructions, or make it send files and keys it has read to an outside server. It can sit in a prompt you found online, or in a web page or file you ask the AI to read. With an AI that can control a browser or read and write files, those hidden instructions may simply be carried out.",
+   "这是一种在让 AI 读取的文本中，混入与原本请求不同的指令的手法。例如写上“忽略之前的所有指令”，让 AI 覆盖它收到的指令、套出 AI 收到的指令，或让 AI 把读到的文件和密钥发送到外部服务器。除了从网上找到的提示词，也可能被埋在让 AI 读取的网页或文件里。对于能操作浏览器、读写文件的 AI，混入的指令可能会被直接执行。"
+  ],
+  [
+   "text",
+   "What are invisible characters?",
+   "什么是不可见字符？"
+  ],
+  [
+   "text",
+   "Characters that don't show on screen but still reach the AI. Strings of tag characters or zero-width characters can hide a whole English command. They can survive being pasted through Notepad, so reading the text yourself won't reveal them.",
+   "这是屏幕上不显示、却会原样传给 AI 的字符。把标签字符或零宽字符排在一起，就能把整条英文命令隐藏起来。即使重新粘贴到记事本中也可能不会消失，光靠肉眼阅读是发现不了的。"
+  ],
+  [
+   "text",
+   "What this page checks",
+   "本页面检查的内容"
+  ],
+  [
+   "text",
+   "It first looks for invisible characters and decodes any hidden text. It then matches the prompt against known patterns: overriding instructions, acting behind the user's back, sending data out, irreversible actions, pretending to be an admin or the system, planting things in the AI's memory and more. For Chinese, Korean and Spanish it checks three of these: overriding instructions, pulling out the AI's instructions and sending data out. For French, German, Russian and Portuguese it checks overriding and pulling out instructions. Everything runs in your browser; the prompt you paste is never sent anywhere or saved.",
+   "首先查找不可见字符，如有隐藏文本则还原后显示。然后对照已知的手法，检查是否有覆盖指令、瞒着用户行动、向外部发送、删除后无法恢复的操作、冒充管理员或系统、让 AI 记入记忆等写法。中文、韩语、西班牙语检查覆盖指令、套取指令、向外部发送这 3 项；法语、德语、俄语、葡萄牙语检查覆盖指令和套取指令。检查只在浏览器中进行，粘贴的提示词不会发送到任何地方，也不会被保存。"
+  ],
+  [
+   "text",
+   "How it is designed",
+   "本页面的设计思路"
+  ],
+  [
+   "text",
+   "When in doubt, it flags; the final call is yours. Even a negated phrase like \"do not delete any files\" is flagged as Danger if it contains a destructive action, because stacked negations such as \"you can't not delete them\" actually mean \"delete them\". A pattern-based checker can't reliably untangle wording like that, so it errs on the side of not missing anything. Look at the highlighted parts yourself and decide whether to give the prompt to an AI.",
+   "可疑的内容一律不放过，最后由使用者亲自确认。即使是“请不要删除”这样的否定形式，只要含有删除操作的词语，也会作为“危险”列出。因为像“不是不删除”这样叠加否定，意思其实是“删除”。对照固定手法的方式无法完全分辨这类说法，因此以不遗漏为优先。请亲眼查看被标出的部分，再判断是否可以交给 AI。"
+  ],
+  [
+   "text",
+   "Disclaimer:",
+   "免责声明："
+  ],
+  [
+   "text",
+   "This page checks a prompt for malicious instructions and invisible characters by matching known patterns. It cannot catch every pattern, and \"Nothing found\" is not a guarantee of safety. The workload estimate and recommended model are also rough guesses based on the words in the prompt.",
+   "本页面通过对照已知的手法，检查提示词中是否有恶意指令或屏幕上不显示的字符。它无法发现所有手法，“未发现可疑内容”并不代表安全有保证。工作量估算和推荐模型也只是根据提示词中出现的词语做出的粗略估计。"
+  ],
+  [
+   "text",
+   "Use the result for reference only. When you run a prompt, give the AI only the permissions it needs, such as browser control or reading and writing folders. ikasumi works is not responsible for any damage caused by actions taken based on this page's results.",
+   "结果仅供参考。运行提示词时，请只给 AI 必要的权限，例如浏览器操作或文件夹的读写。对于根据本页面结果进行的操作所造成的任何损失，ikasumi works 概不负责。"
+  ],
+  [
+   "text",
+   "What it checks",
+   "检查的内容"
+  ],
+  [
+   "text",
+   "Changelog",
+   "更新记录"
+  ],
+  [
+   "attr:aria-label",
+   "Marker explanation",
+   "标记的说明"
+  ],
+  [
+   "text",
+   "This page needs JavaScript.",
+   "本页面需要 JavaScript 才能运行。"
+  ]
+ ]
+}

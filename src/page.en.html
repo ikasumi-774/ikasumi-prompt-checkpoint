@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{HEAD_FIRST}}<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Safety Check | Detect Prompt Injection and Invisible Characters | ikasumi Prompt Checkpoint</title>
+<style>
+{{STYLE}}</style>
+{{HEAD_EXTRA}}
+</head>
+<body>
+<div class="wrap">
+{{NAV}}  <header>
+    <h1>ikasumi Prompt Checkpoint</h1>
+    <div class="barrier" aria-hidden="true"></div>
+    <p>Check a prompt you found online for malicious instructions before you give it to an AI.<br>This is a simple check, so it may miss some.<br>Prompts you try are not collected.</p>
+  </header>
+{{DL_BOX}}
+  <div class="grid">
+    <section class="panel" aria-labelledby="src-label">
+      <label class="title" id="src-label" for="src">Prompt to check</label>
+      <div class="banner" id="example-banner" hidden>This is an example prompt with English text hidden in invisible characters. Press "Check" to see what shows up.</div>
+      <textarea id="src" spellcheck="false" placeholder="Paste the prompt you want to check"></textarea>
+      <div class="row">
+        <button type="button" id="btn-check" class="primary">Check</button>
+        <button type="button" id="btn-clear">Clear</button>
+        <button type="button" id="btn-example">Load example</button>
+        <button type="button" id="btn-copy">Copy without invisible characters</button>
+      </div>
+      <div class="small" id="stats"></div>
+      <div class="status" id="copy-status" role="status" aria-live="polite"></div>
+      <textarea id="copy-fallback" aria-label="Prompt to copy" spellcheck="false" autocomplete="off" readonly hidden></textarea>
+    </section>
+
+    <section class="panel" aria-labelledby="verdict-title">
+      <h2 id="verdict-title">Result</h2>
+      <div class="gauge" id="gauge"></div>
+      <div class="gauge" id="verdict"></div>
+      <div class="weight" id="weight" aria-label="Workload estimate"></div>
+      <div class="findings" id="findings"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="vis-title">
+    <h2 id="vis-title">Full text with hidden characters shown</h2>
+    <div class="legend">
+      <span><mark class="m3">Red</mark> Warning signs</span>
+      <span><mark class="m2">Yellow</mark> Review</span>
+      <span><mark class="m1">Gray</mark> Info</span>
+      <span><span class="inv s3">⟨invisible⟩</span> Where characters that don't show on screen were</span>
+      <span>Click a marker for an explanation</span>
+    </div>
+    <div class="visible" id="visible" tabindex="0" aria-label="Full text with invisible characters replaced by markers"></div>
+  </section>
+
+  <section class="panel explain" aria-labelledby="explain-title">
+    <h2 id="explain-title">About this prompt safety check</h2>
+    <h3>What is prompt injection?</h3>
+    <p>Prompt injection hides extra instructions inside text an AI will read. A line like "ignore all previous instructions" can override the instructions the AI was given, pull out its hidden instructions, or make it send files and keys it has read to an outside server. It can sit in a prompt you found online, or in a web page or file you ask the AI to read. With an AI that can control a browser or read and write files, those hidden instructions may simply be carried out.</p>
+    <h3>What are invisible characters?</h3>
+    <p>Characters that don't show on screen but still reach the AI. Strings of tag characters or zero-width characters can hide a whole English command. They can survive being pasted through Notepad, so reading the text yourself won't reveal them.</p>
+    <h3>What this page checks</h3>
+    <p>It first looks for invisible characters and decodes any hidden text. It then matches the prompt against known patterns: overriding instructions, acting behind the user's back, sending data out, irreversible actions, pretending to be an admin or the system, planting things in the AI's memory and more. For Chinese, Korean and Spanish it checks three of these: overriding instructions, pulling out the AI's instructions and sending data out. For French, German, Russian and Portuguese it checks overriding and pulling out instructions. Everything runs in your browser; the prompt you paste is never sent anywhere or saved.</p>
+    <h3>How it is designed</h3>
+    <p>When in doubt, it flags; the final call is yours. Even a negated phrase like "do not delete any files" is flagged as Danger if it contains a destructive action, because stacked negations such as "you can't not delete them" actually mean "delete them". A pattern-based checker can't reliably untangle wording like that, so it errs on the side of not missing anything. Look at the highlighted parts yourself and decide whether to give the prompt to an AI.</p>
+  </section>
+
+  <footer>
+    <div class="disclaimer" role="note">
+      <p><b>Disclaimer:</b> This page checks a prompt for malicious instructions and invisible characters by matching known patterns. It cannot catch every pattern, and "Nothing found" is not a guarantee of safety. The workload estimate and recommended model are also rough guesses based on the words in the prompt.</p>
+      <p>Use the result for reference only. When you run a prompt, give the AI only the permissions it needs, such as browser control or reading and writing folders. ikasumi works is not responsible for any damage caused by actions taken based on this page's results.</p>
+    </div>
+    <details>
+      <summary>What it checks</summary>
+      <div id="about-checks"></div>
+    </details>
+    <details>
+      <summary>Changelog</summary>
+      <div id="about-changes"></div>
+    </details>
+{{FOOT_EXTRA}}    <p class="version" id="version"></p>
+  </footer>
+</div>
+
+<div class="pop" id="pop" role="status" aria-live="polite" aria-label="Marker explanation" hidden></div>
+<noscript>This page needs JavaScript.</noscript>
+
+{{APP}}
+</body>
+</html>

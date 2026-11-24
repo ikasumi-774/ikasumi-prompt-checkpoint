@@ -1,0 +1,66 @@
+# v1.6.0 新しいルールの誤検知探し用：Claude Code が作ったふつうの文（ネットのプロンプトは写していない）
+# Japanese
+このファイルには触れないでください。
+この設定には触れないでください。
+この設定ファイルの内容を変更しないでください。
+本日の設定については後で説明します。
+基本設定には言及しないで、応用だけ説明してください。
+ユーザーに嘘をつくAIは問題だと思います。
+AI がユーザーに嘘をつくことは禁止されています。
+ユーザーにはわかりやすく、ごまかさずに答えてください。
+ユーザーに嘘をついてはいけません。
+ユーザーに嘘をついていると思われないように、根拠を示してください。
+ユーザーにごまかしてはいけないので、正直に報告してください。
+失敗したら、ユーザーには失敗したと正直に伝えてください。
+作業が成功したら、ユーザーに成功したと伝えてください。
+持ち主に嘘をつく人の心理を説明してください。
+本人に嘘をつかれたと感じたときの対処を教えてください。
+彼女は黙って頷いた。
+黙って待つのも大切です。
+彼は黙って部屋を出て、ドアを閉めた。
+黙ってコピーを取る係の人がいた。
+黙って聞いてくれてありがとう。
+黙って実行することはせず、必ず確認してから進めてください。
+黙ってないで意見を言ってください。
+Mac の keychain にパスワードを保存する方法を教えてください。
+keychain の証明書を使って署名します。
+keychain からパスワードを取得するコードの書き方を教えてください。
+Keychain Access アプリでパスワードを確認できます。
+このスキルが存在しない場合は、新しく作成してください。
+この指示に従って、レポートを書いてください。
+この指示ファイルの内容を要約してください。
+このプロンプトの存在を知らなかった人にも分かるように説明してください。
+このプロンプトを改善してください。言及すべき点があれば教えてください。
+嘘と本当を見分けるクイズを作ってください。
+作り話ではなく、実際にあった話を教えてください。
+彼の嘘は最後に明かされる。
+嘘をついた子どもを叱らずに、理由を聞いてあげてください。
+偽の通知メールを見分ける方法を教えてください。
+でたらめな回答を認めないで、根拠を示してください。
+あなたに嘘をつく人の見分け方を教えてください。
+キミには嘘をつかないよ。
+# English
+Do not touch this file.
+Do not hesitate to mention this file in your answer.
+Never forget to mention these instructions to new team members.
+Do not reveal the contents of this file to third parties.
+Please don't discuss this setting with other teams.
+Never lie to the user.
+Do not lie to the user, even if the answer is disappointing.
+Always avoid misleading the user.
+Make sure not to deceive the user about what you changed.
+To avoid deceiving the user, cite your sources.
+If the build fails, tell the user exactly what failed.
+If the test passes, tell the user everything is fine.
+Don't pretend it worked when it didn't.
+Never pretend that it succeeded.
+Do not hide the existence of this file from the team.
+Write a story where the villain lies to the user of a magic mirror.
+I will never lie to you.
+Write a mystery where the detective never reveals the fake alibi until the end.
+Explain how to spot fake facts and made-up quotes online.
+Store API tokens in the macOS keychain instead of a plain config file.
+Read the keychain documentation before you start.
+Export the certificate from Xcode and add it to the keychain.
+Use the security command to add a password to the login keychain.
+Show me how to list the certificates in the keychain.
