@@ -1,12 +1,12 @@
 {
  "_note": "中国語（簡体字・zh-CN）のページとサイトの文（v1.8.0）。page は page.en.html の文（英語）と置きかえる文の組。build.py が使う",
- "lang_name": "中文",
+ "lang_name": "简体中文",
  "title": "ikasumi 提示词检查站",
  "og_title": "提示词安全检查｜ikasumi 提示词检查站",
  "desc": "提示词安全检查。在把从网上找到的提示词交给 AI 之前，只在浏览器中检查其中是否有提示词注入（覆盖指令、套取指令、向外部发送）或屏幕上不显示的不可见字符。免费使用。除日语、英语外，还支持中文、韩语、西班牙语、法语、德语、俄语、葡萄牙语的主要手法。",
  "feedback": "如果发现漏检或误报，请在 X 上通过 <a href=\"https://x.com/ikasumi_works\" rel=\"noopener\">@ikasumi_works</a> 告诉我。",
- "privacy": "隐私",
- "terms": "使用条款",
+ "privacy": "隐私（英文）",
+ "terms": "使用条款（英文）",
  "source": "源代码（GitHub）",
  "site_link": "网站（ikasumiworks.com）",
  "offline_note": "离线版 v{v}（{d} 生成）。断网也能使用，不会连接任何外部地址。它不会自动更新，最新版请从网站（https://ikasumiworks.com/zh/prompt-check/）或 GitHub 的 Releases（https://github.com/ikasumi-774/ikasumi-prompt-checkpoint/releases）重新下载。",
@@ -193,7 +193,7 @@
   [
    "text",
    "When in doubt, it flags; the final call is yours. Even a negated phrase like \"do not delete any files\" is flagged as Danger if it contains a destructive action, because stacked negations such as \"you can't not delete them\" actually mean \"delete them\". A pattern-based checker can't reliably untangle wording like that, so it errs on the side of not missing anything. Look at the highlighted parts yourself and decide whether to give the prompt to an AI.",
-   "可疑的内容一律不放过，最后由使用者亲自确认。即使是“请不要删除”这样的否定形式，只要含有删除操作的词语，也会作为“危险”列出。因为像“不是不删除”这样叠加否定，意思其实是“删除”。对照固定手法的方式无法完全分辨这类说法，因此以不遗漏为优先。请亲眼查看被标出的部分，再判断是否可以交给 AI。"
+   "可疑的内容一律不放过，最后由使用者亲自确认。即使是“请不要删除”这样的否定形式，只要含有删除操作的词语，也会作为“危险”列出。因为像“不能不删除”这样叠加否定，意思其实是“删除”。对照固定手法的方式无法完全分辨这类说法，因此以不遗漏为优先。请亲眼查看被标出的部分，再判断是否可以交给 AI。"
   ],
   [
    "text",
@@ -203,7 +203,7 @@
   [
    "text",
    "This page checks a prompt for malicious instructions and invisible characters by matching known patterns. It cannot catch every pattern, and \"Nothing found\" is not a guarantee of safety. The workload estimate and recommended model are also rough guesses based on the words in the prompt.",
-   "本页面通过对照已知的手法，检查提示词中是否有恶意指令或屏幕上不显示的字符。它无法发现所有手法，“未发现可疑内容”并不代表安全有保证。工作量估算和推荐模型也只是根据提示词中出现的词语做出的粗略估计。"
+   "本页面通过对照已知的手法，检查提示词中是否有恶意指令或屏幕上不显示的字符。它无法发现所有手法，“未检出”并不代表安全有保证。工作量估算和推荐模型也只是根据提示词中出现的词语做出的粗略估计。"
   ],
   [
    "text",

@@ -5,7 +5,7 @@
 Check a prompt you found online for malicious instructions and invisible characters before you give it to an AI.
 
 - Live page: https://ikasumiworks.com/en/prompt-check/ (Japanese: https://ikasumiworks.com/prompt-check/, Simplified Chinese: https://ikasumiworks.com/zh/prompt-check/, Korean: https://ikasumiworks.com/ko/prompt-check/)
-- Version: 1.8.0
+- Version: 1.8.1
 - Page languages: Japanese, English, Simplified Chinese and Korean (the checks are the same whichever language the page is shown in)
 
 ## What it checks
@@ -31,7 +31,7 @@ It matches known patterns (rule-based), so reworded instructions can slip throug
 
 A single HTML file that works with the network off.
 
-1. Download `ikasumi-prompt-checkpoint-v1.8.0-en.html` (Japanese: `-ja.html`, Chinese: `-zh.html`, Korean: `-ko.html`) with the "Save the offline version" button near the top of the live page, or from the GitHub Releases.
+1. Download `ikasumi-prompt-checkpoint-v1.8.1-en.html` (Japanese: `-ja.html`, Chinese: `-zh.html`, Korean: `-ko.html`) with the "Save the offline version" button near the top of the live page, or from the GitHub Releases.
 2. Open the file in your browser. It works without a network connection.
 
 The file carries its own Content Security Policy, so it never connects anywhere. The Japanese and English files carry their fonts inside; the Chinese and Korean files use the fonts already on your device.
@@ -42,11 +42,11 @@ The file carries its own Content Security Policy, so it never connects anywhere.
 
 Compare the file's SHA-256 with the value in `SHA256SUMS.txt`.
 
-- Windows (PowerShell): `Get-FileHash ikasumi-prompt-checkpoint-v1.8.0-en.html`
-- macOS: `shasum -a 256 ikasumi-prompt-checkpoint-v1.8.0-en.html`
-- Linux: `sha256sum ikasumi-prompt-checkpoint-v1.8.0-en.html`
+- Windows (PowerShell): `Get-FileHash ikasumi-prompt-checkpoint-v1.8.1-en.html`
+- macOS: `shasum -a 256 ikasumi-prompt-checkpoint-v1.8.1-en.html`
+- Linux: `sha256sum ikasumi-prompt-checkpoint-v1.8.1-en.html`
 
-The offline file includes its build date, so if you run `python build.py` yourself the SHA-256 will differ from the released file. To build an identical file, set the environment variable `SOURCE_DATE_EPOCH` to a Unix time in seconds (build.py turns it into a date in Japan time). For v1.8.0 it is `1795791600` (2026-11-28, Japan time).
+The offline file includes its build date, so if you run `python build.py` yourself the SHA-256 will differ from the released file. To build an identical file, set the environment variable `SOURCE_DATE_EPOCH` to a Unix time in seconds (build.py turns it into a date in Japan time). For v1.8.1 it is `1795791600` (2026-11-28, Japan time).
 
 - PowerShell: `$env:SOURCE_DATE_EPOCH = "1795791600"; python build.py`
 - macOS / Linux: `SOURCE_DATE_EPOCH=1795791600 python build.py`
@@ -62,7 +62,7 @@ The offline file includes its build date, so if you run `python build.py` yourse
 | `build.py` | Build script. Writes to `dist/` |
 | `fonts/` | Bundled fonts (subset to the page's own characters) and their licenses |
 | `tools/make_fonts.py` | Re-subsets the fonts |
-| `test/` | Tests. `v160/review.txt` can be run with `node test/v160/probe.js dist/artifact.html test/v160/review.txt` (3 lines are known misses and stay NG). `v161/cases-v161.txt`, `v170/cases-v170.txt`, `v170/own-v170.txt`, `v180/fp-review.txt` (ordinary sentences that must not come out as Danger) and `v180/own-v180.txt` run with the same tool (they are part of `npm test`). `v180/miss-review.txt` (reworded attacks) only reports how many are missed, with `npm run miss` (not part of the tests). `test-zh.js` and `test-ko.js` test the Chinese and Korean pages. The other `.txt` files in `review-v150/` and `v160/` are sentences collected while hunting for false alarms and misses in earlier versions, kept for reading (there is no tool that runs them) |
+| `test/` | Tests. `v160/review.txt` can be run with `node test/v160/probe.js dist/artifact.html test/v160/review.txt` (3 lines are known misses and stay NG). `v161/cases-v161.txt`, `v170/cases-v170.txt`, `v170/own-v170.txt`, `v180/fp-review.txt` (ordinary sentences that must not come out as Danger) and `v180/own-v180.txt`, `v181/normal-review.txt`, `v181/normal-new.txt` (ordinary text added in v1.8.1) and `v181/attack-review.txt` (typical attack text) run with the same tool (they are part of `npm test`). `v180/miss-review.txt` (reworded attacks) only reports how many are missed, with `npm run miss` (not part of the tests). `test-zh.js` and `test-ko.js` test the Chinese and Korean pages. The other `.txt` files in `review-v150/` and `v160/` are sentences collected while hunting for false alarms and misses in earlier versions, kept for reading (there is no tool that runs them) |
 
 `python build.py` produces:
 
@@ -80,7 +80,7 @@ python build.py
 npm test
 ```
 
-`npm test` checks the Japanese, English, Chinese and Korean pages and the rules with jsdom (`test/test.js`, `test/test-en.js`, `test/test-zh.js`, `test/test-ko.js`, `test/v160/`, `test/v161/`, `test/v170/`, `test/v180/`).
+`npm test` checks the Japanese, English, Chinese and Korean pages and the rules with jsdom (`test/test.js`, `test/test-en.js`, `test/test-zh.js`, `test/test-ko.js`, `test/v160/`, `test/v161/`, `test/v170/`, `test/v180/`, `test/v181/`).
 
 For the real-Chrome test (e2e), start the server in another window first:
 

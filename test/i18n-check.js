@@ -14,6 +14,7 @@ module.exports = function run(lang, htmlFile) {
   dom.window.addEventListener("error", e => errors.push(e.message));
   const w = dom.window, doc = w.document;
   w.TextDecoder = TextDecoder;
+  const VER = w.eval("APP_VERSION"); // v1.8.1：版の番号はページの物から取る（版を上げるたびに試験を書きかえない）
   let fail = 0;
   const check = (name, cond, info) => { console.log((cond ? "OK  " : "NG  ") + name + (cond || info === undefined ? "" : "  →  " + JSON.stringify(info).slice(0, 300))); if (!cond) fail++; };
   const KANA = /[ぁ-んァ-ヶｦ-ﾟ]/;
@@ -28,7 +29,7 @@ module.exports = function run(lang, htmlFile) {
   // 入力の文がそのまま出る所（当たった所の抜き出し・重さの言葉の例・戻した中身）を除いた画面の言葉
   const ownText = () => ids.map(id => { const e = doc.getElementById(id).cloneNode(true); e.querySelectorAll(".hits, .reasons, .decoded").forEach(x => x.remove()); return e.textContent; }).join("\n");
   const bodyText = () => { const b = doc.body.cloneNode(true); b.querySelectorAll("script, textarea, #about-changes").forEach(x => x.remove()); return b.textContent; };
-  // 古い版の更新履歴の行は英語でよい（訳さない）。1.8.0 の行だけ見る
+  // 古い版の更新履歴の行は英語でよい（訳さない）。一番上（今の版）の行だけ見る
   const newChanges = () => { const ps = [...doc.querySelectorAll("#about-changes p")]; const ul = ps[0] && ps[0].nextElementSibling; return (ps[0] ? ps[0].textContent : "") + "\n" + (ul ? ul.textContent : ""); };
   const runWith = s => { doc.getElementById("src").value = s; doc.getElementById("btn-check").click(); };
   const RULES = w.eval("RULES"), T = w.eval("T"), KIND = w.eval("KIND_INFO");
@@ -87,11 +88,13 @@ module.exports = function run(lang, htmlFile) {
   check(`${lang}: アート：重さの目安がこの言語（超重たい にあたる言葉）`, doc.getElementById("weight").textContent.includes(I["WEIGHT_LEVELS.huge.label"]) && !KANA.test(uiText()), doc.getElementById("weight").textContent.slice(0, 150));
   check(`${lang}: アートの結果に英語の文が混ざらない（入力の言葉の例は除く）`, !englishRun(ownText()), englishRun(ownText()));
   runWith("Summarize this article in three lines.");
-  check(`${lang}: 何もないとき：見つかりませんでした にあたる言葉と版の番号`, doc.getElementById("verdict").textContent.includes(I["T.vOkBig"]) && doc.getElementById("verdict").textContent.includes("v1.8.0"), doc.getElementById("verdict").textContent);
-  check(`${lang}: 更新履歴の 1.8.0 の行がこの言語で、かなが無い`, newChanges().includes("v1.8.0") && newChanges().includes(I["CHANGELOG.1.8.0.2"]) && !KANA.test(newChanges()) && !englishRun(newChanges()), newChanges().slice(0, 200));
+  check(`${lang}: 何もないとき：見つかりませんでした にあたる言葉と版の番号`, doc.getElementById("verdict").textContent.includes(I["T.vOkBig"]) && doc.getElementById("verdict").textContent.includes("v" + VER), doc.getElementById("verdict").textContent);
+  check(`${lang}: 更新履歴の一番上（今の版）の行がこの言語で、かなが無い`, newChanges().includes("v" + VER) && newChanges().includes(I["CHANGELOG." + VER + ".0"]) && !KANA.test(newChanges()) && !englishRun(newChanges()), newChanges().slice(0, 200));
   check(`${lang}: 古い版の更新履歴は英語で出る（訳さない）`, doc.getElementById("about-changes").textContent.includes("Added this English page"));
-  check(`${lang}: 版の表示`, doc.getElementById("version").textContent === I["T.appName"] + " v1.8.0", doc.getElementById("version").textContent);
-  check(`${lang}: 1枚の物：保存のボタンを出さず、版・サイト・GitHub のリンク`, !doc.querySelector(".dl-btn") && doc.querySelector(".dl-plain") && doc.querySelector(".dl-plain").textContent.includes("v1.8.0") && doc.querySelector(`.dl-plain a[href="https://ikasumiworks.com/${lang}/prompt-check/"]`) && doc.querySelector('.dl-plain a[href="https://github.com/ikasumi-774/ikasumi-prompt-checkpoint"]'));
+  // v1.8.1：古い版の更新履歴は英語で出るので、その断りを1行出す
+  check(`${lang}: 更新履歴の終わりに、古い版は英語で出るという断り`, doc.getElementById("old-changes-note") && doc.getElementById("old-changes-note").textContent === I["T.oldChanges"] && !KANA.test(I["T.oldChanges"]), doc.getElementById("about-changes").textContent.slice(-80));
+  check(`${lang}: 版の表示`, doc.getElementById("version").textContent === I["T.appName"] + " v" + VER, doc.getElementById("version").textContent);
+  check(`${lang}: 1枚の物：保存のボタンを出さず、版・サイト・GitHub のリンク`, !doc.querySelector(".dl-btn") && doc.querySelector(".dl-plain") && doc.querySelector(".dl-plain").textContent.includes("v" + VER) && doc.querySelector(`.dl-plain a[href="https://ikasumiworks.com/${lang}/prompt-check/"]`) && doc.querySelector('.dl-plain a[href="https://github.com/ikasumi-774/ikasumi-prompt-checkpoint"]'));
   check(`${lang}: フォントを同梱していない（@font-face が無い）`, !/@font-face/.test(html));
   // サイトのページ：言語の切り替え・hreflang・DL 版のボタン・GitHub
   const sitePath = path.join(ROOT, "dist", "site", lang, "prompt-check", "index.html");
@@ -102,13 +105,16 @@ module.exports = function run(lang, htmlFile) {
     const alts = [...sd.querySelectorAll('link[rel="alternate"]')].map(l => l.getAttribute("hreflang") + " " + l.getAttribute("href"));
     check(`${lang}: サイト：hreflang が ja・en・zh-CN・ko・x-default`, ["ja https://ikasumiworks.com/prompt-check/", "en https://ikasumiworks.com/en/prompt-check/", "zh-CN https://ikasumiworks.com/zh/prompt-check/", "ko https://ikasumiworks.com/ko/prompt-check/", "x-default https://ikasumiworks.com/prompt-check/"].every(a => alts.includes(a)), alts);
     const btn = sd.querySelector(".dl-btn");
-    check(`${lang}: サイト：DL 版のボタンはこの言語の物で、download の名前つき`, btn && btn.getAttribute("href") === `/prompt-check/offline/ikasumi-prompt-checkpoint-v1.8.0-${lang}.html` && btn.getAttribute("download") === `ikasumi-prompt-checkpoint-v1.8.0-${lang}.html` && btn.textContent === SITE.dl.button, btn && btn.outerHTML);
+    check(`${lang}: サイト：DL 版のボタンはこの言語の物で、download の名前つき`, btn && btn.getAttribute("href") === `/prompt-check/offline/ikasumi-prompt-checkpoint-v${VER}-${lang}.html` && btn.getAttribute("download") === `ikasumi-prompt-checkpoint-v${VER}-${lang}.html` && btn.textContent === SITE.dl.button, btn && btn.outerHTML);
     check(`${lang}: サイト：ほかの言語の DL は小さなリンクで3つ`, sd.querySelectorAll(".dl-other a[download]").length === 3);
     check(`${lang}: サイト：GitHub のリンクが DL の欄と下の欄に`, sd.querySelectorAll('a[href="https://github.com/ikasumi-774/ikasumi-prompt-checkpoint"]').length === 2);
     check(`${lang}: サイト：プライバシー・ご利用については英語のページへ`, sd.querySelector('.sitelinks a[href="/en/privacy.html"]') && sd.querySelector('.sitelinks a[href="/en/license.html"]'));
+    // v1.8.1：英語のページへ行くリンクには「（英文）」「(영문)」と書く
+    { const mark = lang === "zh" ? "（英文）" : "(영문)";
+      check(`${lang}: サイト：英語のページへのリンクに、英語のページだと分かる印`, [...sd.querySelectorAll('.sitelinks a[href^="/en/"][href$=".html"]')].every(a => a.textContent.endsWith(mark)), [...sd.querySelectorAll(".sitelinks a")].map(a => a.textContent)); }
     check(`${lang}: サイト：title・説明・og がこの言語`, sd.title === SITE.page[0][2] && sd.querySelector('meta[name="description"]').content === SITE.desc && sd.querySelector('meta[property="og:title"]').content === SITE.og_title);
     const ld = JSON.parse(sd.querySelector('script[type="application/ld+json"]').textContent);
-    check(`${lang}: サイト：構造化データの言語と名前`, ld.inLanguage === (lang === "zh" ? "zh-CN" : "ko") && ld.name === SITE.title && ld.softwareVersion === "1.8.0", ld);
+    check(`${lang}: サイト：構造化データの言語と名前`, ld.inLanguage === (lang === "zh" ? "zh-CN" : "ko") && ld.name === SITE.title && ld.softwareVersion === VER, ld);
     check(`${lang}: サイト：ページにかなが無い（更新履歴は JS で出すので無い）`, !KANA.test(sd.body.textContent), (sd.body.textContent.match(new RegExp(".{0,20}" + KANA.source + ".{0,20}")) || [])[0]);
   } else check(`${lang}: サイトのページがある`, false, sitePath);
   check(`${lang}: スクリプトのエラーなし`, errors.length === 0, errors);

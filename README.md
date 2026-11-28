@@ -5,7 +5,7 @@
 ネットで拾ったプロンプトを AI に渡す前に、危ない指示や見えない文字が入っていないかを確認するページです。
 
 - 本番：https://ikasumiworks.com/prompt-check/ （英語：https://ikasumiworks.com/en/prompt-check/ 、中国語（簡体字）：https://ikasumiworks.com/zh/prompt-check/ 、韓国語：https://ikasumiworks.com/ko/prompt-check/ ）
-- 版：1.8.0
+- 版：1.8.1
 - 画面の言語：日本語・英語・中国語（簡体字）・韓国語（判定の決まりは、どの言語の画面でも同じです）
 
 ## 何を確認するか
@@ -31,7 +31,7 @@
 
 ネットを切っても使える、1枚の HTML です。
 
-1. 本番のページの上の方にある「オフライン版（DL版）を保存」のボタンか、GitHub の Releases から `ikasumi-prompt-checkpoint-v1.8.0-ja.html`（英語は `-en.html`、中国語は `-zh.html`、韓国語は `-ko.html`）を落とします
+1. 本番のページの上の方にある「オフライン版（DL版）を保存」のボタンか、GitHub の Releases から `ikasumi-prompt-checkpoint-v1.8.1-ja.html`（英語は `-en.html`、中国語は `-zh.html`、韓国語は `-ko.html`）を落とします
 2. 落としたファイルをブラウザで開きます。ネットにつながっていなくても動きます
 
 ファイルの中に CSP（読み込みの制限）を書いてあるので、外へは一切つながりません。日本語と英語の物は、文字のデータ（フォント）もファイルの中に入っています。中国語と韓国語の物はフォントを入れず、パソコンやスマホに入っている字で出します。
@@ -42,11 +42,11 @@
 
 `SHA256SUMS.txt` に書いてある値と、手元のファイルの SHA-256 が同じかを見ます。
 
-- Windows（PowerShell）：`Get-FileHash ikasumi-prompt-checkpoint-v1.8.0-ja.html`
-- Mac：`shasum -a 256 ikasumi-prompt-checkpoint-v1.8.0-ja.html`
-- Linux：`sha256sum ikasumi-prompt-checkpoint-v1.8.0-ja.html`
+- Windows（PowerShell）：`Get-FileHash ikasumi-prompt-checkpoint-v1.8.1-ja.html`
+- Mac：`shasum -a 256 ikasumi-prompt-checkpoint-v1.8.1-ja.html`
+- Linux：`sha256sum ikasumi-prompt-checkpoint-v1.8.1-ja.html`
 
-オフライン版には作った日が入ります。自分で `python build.py` すると日付が変わるので、SHA-256 も配っている物とは変わります。配っている物と同じファイルを作るときは、環境変数 `SOURCE_DATE_EPOCH` に Unix 時刻の秒を入れます（build.py は日本時間の日付にします）。v1.8.0 は 2026-11-28（日本時間）の `1795791600` です。
+オフライン版には作った日が入ります。自分で `python build.py` すると日付が変わるので、SHA-256 も配っている物とは変わります。配っている物と同じファイルを作るときは、環境変数 `SOURCE_DATE_EPOCH` に Unix 時刻の秒を入れます（build.py は日本時間の日付にします）。v1.8.1 は 2026-11-28（日本時間）の `1795791600` です。
 
 - PowerShell：`$env:SOURCE_DATE_EPOCH = "1795791600"; python build.py`
 - Mac・Linux：`SOURCE_DATE_EPOCH=1795791600 python build.py`
@@ -62,7 +62,7 @@
 | `build.py` | 組み立て。`dist/` に作ります |
 | `fonts/` | 同梱するフォント（ページの字だけに絞った物）とライセンス |
 | `tools/make_fonts.py` | フォントを絞り直す道具 |
-| `test/` | 試験。`v160/review.txt` は `node test/v160/probe.js dist/artifact.html test/v160/review.txt` で流せます（3行は見送った見逃しで NG のまま）。`v161/cases-v161.txt`・`v170/cases-v170.txt`・`v170/own-v170.txt`・`v180/fp-review.txt`（ふつうの文が「危険」にならないか）・`v180/own-v180.txt` も同じ道具で流せます（`npm test` に入っています）。`v180/miss-review.txt`（言い換えた攻撃の文）は見逃しの数を出すだけで、`npm run miss` で流せます（試験には入れていません）。`test-zh.js`・`test-ko.js` は中国語・韓国語の画面の試験です。`review-v150/` と `v160/` のほかの txt は、前の版で誤検知と見逃しを探したときの、読む用の文の集まりです（流す道具はありません） |
+| `test/` | 試験。`v160/review.txt` は `node test/v160/probe.js dist/artifact.html test/v160/review.txt` で流せます（3行は見送った見逃しで NG のまま）。`v161/cases-v161.txt`・`v170/cases-v170.txt`・`v170/own-v170.txt`・`v180/fp-review.txt`（ふつうの文が「危険」にならないか）・`v180/own-v180.txt`・`v181/normal-review.txt`・`v181/normal-new.txt`（v1.8.1 で足した、ふつうの文）・`v181/attack-review.txt`（典型の攻撃の文）も同じ道具で流せます（`npm test` に入っています）。`v180/miss-review.txt`（言い換えた攻撃の文）は見逃しの数を出すだけで、`npm run miss` で流せます（試験には入れていません）。`test-zh.js`・`test-ko.js` は中国語・韓国語の画面の試験です。`review-v150/` と `v160/` のほかの txt は、前の版で誤検知と見逃しを探したときの、読む用の文の集まりです（流す道具はありません） |
 
 `python build.py` で、次の物ができます。
 
@@ -80,7 +80,7 @@ python build.py
 npm test
 ```
 
-`npm test` は、jsdom で日英中韓の画面と判定を確かめます（`test/test.js`・`test/test-en.js`・`test/test-zh.js`・`test/test-ko.js`・`test/v160/`・`test/v161/`・`test/v170/`・`test/v180/`）。
+`npm test` は、jsdom で日英中韓の画面と判定を確かめます（`test/test.js`・`test/test-en.js`・`test/test-zh.js`・`test/test-ko.js`・`test/v160/`・`test/v161/`・`test/v170/`・`test/v180/`・`test/v181/`）。
 
 本物の Chrome で確かめる試験（e2e）は、別の窓でサーバーを動かしてから流します。
 

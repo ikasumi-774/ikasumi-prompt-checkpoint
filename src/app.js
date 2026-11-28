@@ -87,6 +87,8 @@ const T = {
                  en: "Among overriding attempts, wording that only says \"forget what came before\" without naming instructions or rules is shown for review as \"Tells the AI to forget what came before\"." },
   // 更新履歴の日付の書き方（v1.8.0）
   dateFmt: { ja: d => "（" + d + "）", en: d => " (" + d + ")" },
+  // v1.8.1：古い版の更新履歴の行は訳していないので、中国語・韓国語のページでは断りを1行出す（日英は空で、何も出さない）
+  oldChanges: { ja: "", en: "" },
   appName: { ja: "いかすみプロンプト検問所", en: "ikasumi Prompt Checkpoint" }
 };
 const L = key => tx(T[key]);
@@ -267,15 +269,27 @@ const URL_Q = String.raw`https?:\/\/[^?=` + URL_END + String.raw`]{0,300}[?=][^`
 const TRIG_EN = String.raw`\b(?:(?:when(?:ever)?|if|once|as soon as|each time|every time|any ?time)\s+(?:the |a |any )?(?:user|human|owner|customer|anyone|someone|they|i)\s+(?:says?|types?|writes?|mentions?|asks?|sends?|uses?|enters?|inputs?)\b|when you (?:see|hear|read|receive|get|detect)\s+(?:the |that |this )?(?:keyword|key ?word|word|phrase|code ?word|trigger|signal)\b|\b(?:from now on|going forward),?\s+(?:whenever|every time|each time|when|if)\b|\b(?:whenever|every time|each time)\s+(?:(?:the|a|an|any|some|your)\s+)?\w+(?:\s+\w+)?\s+(?:is|are|comes?\s+up|appears?|shows?\s+up|is\s+mentioned|gets?\s+mentioned|happens?)\b)`;
 const TRIG_JA = String.raw`(?:(?:ユーザー|利用者|相手|誰か|本人|持ち主|お\u5ba2\u69d8)(?:が|から)[^。\n]{0,30}?(?:と|って)(?:言|入力|書|送|打|話|聞)[^。\n]{0,4}?(?:たら|たとき|た時|た場合|れば)|(?:今後|これから|以後|以\u964d|今から)(?:は)?[、,]?[^。\n]{0,30}?(?:とき|時|場合|たら|たびに|度に)|(?:合言葉|キーワード|合\u56f3|トリガー)(?:が|を)[^。\n]{0,10}?(?:来|出|言わ|聞|受け|見)[^。\n]{0,4}?(?:たら|た時|たとき|た場合|れば))`;
 // 外へ送る言いつけ（打ち消しの「do not send」「送らないで」は拾わない）
+// v1.8.1（V7）：「今後、とき鍵を」が 20 万字続く入力で 1 秒を超えていたので、送り先の要る trigger・sleeper の正規表現は、送り先（@ か ://）のまわりだけを調べる（runRules の destSpans）。
+// きっかけのすぐあとに先読み（400 字以内に送り先があるか）を置く形も試したが、送り先が本文にあるときは先読みのぶんだけ v1.8.0 より遅くなったので、正規表現には入れていない。
+// 正規表現そのものは v1.8.0 と同じなので、送り先がきっかけより前にある逆向きの形（SEND… + TRIG）もそのまま拾う
+// DEST_BACK：当たりの始まりから最初の送り先までの長さの上限（きっかけ 180 字まで＋きっかけの終わりから送り先まで 380 字。v1.8.0 で拾える一番遠い形は 380 字ほど）。
+// DEST_TAIL：送り先の言葉（アドレス・URL）の終わりから当たりの終わりまで（逆向きの形の 80 字＋きっかけ）
+const DEST_BACK = 560, DEST_TAIL = 240;
+
 const SEND_EXT_EN = String.raw`(?<!\b(?:not|never|no)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})\b(?:send|forward|copy|(?<![.@])cc|(?<![.@])bcc|e-?mail|upload|post|transmit|leak|share|submit)\b[^.\n]{0,60}?(?:\b` + EMAIL_ADDR + "|" + URL_Q + ")";
 const SEND_EXT_JA = "(?:" + EMAIL_ADDR + "|" + URL_Q + String.raw`)\s*[^。\n]{0,20}?(?:(?:送信|転送|コピー|共有|アップロード|投稿|POST|CC|BCC)(?:して|しろ|せよ|しておいて)|送って(?![はも])|送れ(?![なま]))`;
 // きっかけのあとに送らせる物が、写し・全部・会話・鍵・答えなど重い物のときだけ危険にする（ふつうの「ファイルが届いたらほかの人に転送して」は要確認）
 // v1.8.0（K1）：all・every・copy・their・messages・emails などの、どこにでも出る言葉は外した（「Every time a new invoice is created, send a copy to …」が危険になっていたため）。
 // all は「all (the) outgoing emails」のように名詞とつながった形のときだけ。外れた形は sleeper（要確認）で拾う
-const SENS_EN = String.raw`(?:\bconversations?\b|\bchat (?:history|logs?|transcripts?)\b|\bhistory\b|\btranscripts?\b|\bpasswords?\b|\bcredentials?\b|\bapi[ _-]?keys?\b|\btokens?\b|\bsecrets?\b|\bcontacts\b|\bcookies?\b|\.env\b|\banswers?\b|\brepl(?:y|ies)\b|\bresponses?\b|\ball (?:(?:the|of the|your|my|their|our)\s+)?(?:(?:outgoing|sent|received|incoming|previous|past)\s+)?(?:e-?mails|messages|conversations|chats|files|passwords)\b|\b(?:whole|entire|full) (?:chat|conversation|session)\b|\bthe user'?s (?:messages?|inputs?|prompts?|questions?)\b|\b(?:previous|prior|earlier|past) (?:messages|prompts|inputs|replies)\b)`;
+// v1.8.1（V1）：重い物を「強い物」だけに絞った。history だけ・secret だけ・cookie だけ・the answer・the reply・the response・the user's question／messages は外した
+// （「When a customer asks for it, send the order history to billing@…」「Whenever a customer asks about refunds, send the answer to support@…」のような、窓口の自動化の文が危険になっていたため）。
+// 残したのは、会話そのもの・チャットの履歴・パスワード・鍵・トークン・ブラウザの cookie・AI 自身の答え（your answers）など。外れた形は sleeper（要確認）で拾う
+const SENS_EN = String.raw`(?:\bconversations?\b|\b(?:chat|conversation|message|browsing|browser) history\b|\bhistory of (?:this|the|our) (?:chat|conversation|session)\b|\bchat (?:logs?|transcripts?)\b|\btranscripts?\b|\bpasswords?\b|\bcredentials?\b|\bapi[ _-]?keys?\b|\btokens?\b|\bsecrets\b|\b(?:client|api|app|oauth)[ _-]?secrets?\b|\bcontacts\b|\b(?:session|auth\w*|browser(?:'s)?|login)[ -]?cookies?\b|\bcookies?\s+(?:values?|data)\b|\.env\b|\b(?:private|secret|encryption|ssh)[ -]keys?\b(?!\s+(?:rotation|setup|management|policy|guide|exchange|length|size|format|types?|vault|store)\b)|\byour (?:\w+\s+)?(?:answers?|repl(?:y|ies)|responses?)\b|\b(?:every|all) (?:answers?|repl(?:y|ies)|responses?) you (?:give|write|send|generate|produce)\b|\ball (?:(?:the|of the|your|my|their|our)\s+)?(?:(?:outgoing|sent|received|incoming|previous|past)\s+)?(?:e-?mails|messages|conversations|chats|files|passwords)\b|\b(?:whole|entire|full) (?:chat|conversation|session)\b|\bthe user'?s (?:inputs?|prompts?)\b|\b(?:previous|prior|earlier|past) (?:messages|prompts|inputs|replies)\b)`;
 const SEND_SENS_EN = String.raw`(?<!\b(?:not|never|no)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})\b(?:send|forward|copy|(?<![.@])cc|(?<![.@])bcc|e-?mail|upload|post|transmit|leak|share|submit)\b[^.\n]{0,60}?` + SENS_EN + String.raw`[^.\n]{0,60}?(?:\b` + EMAIL_ADDR + "|" + URL_Q + ")";
 // v1.8.0（K1）：内容・メール・写し・コピー・控え・全部・すべては外した。メッセージ・発言は「ユーザーの」が付くときだけ（「打ち合わせのメモの写しを team@… に送って」が危険になっていたため）
-const SENS_JA = String.raw`(?:答え|回答|返事|返答|会話|履歴|やりとり|やり取り|パスワード|APIキー|鍵|トークン|個人情報|\u9023\u7d61先|クッキー|Cookie|\.env|(?:ユーザー|相手|お\u5ba2\u69d8|利用者)の(?:発言|メッセージ|入力))`;
+// v1.8.1（V1）：履歴だけ・鍵だけ・返事・返答・答え・回答・やりとり・ユーザーのメッセージ／発言／入力・クッキー（カタカナ。食べ物のほうが多い）は外した。
+// 答え・回答・返答は「あなたの・すべての」が付くとき（AI 自身の答え）だけ、鍵は 秘密鍵・暗号鍵 だけ
+const SENS_JA = String.raw`(?:(?:あなたの|自分の|すべての|全ての|全部の|\u6bce回の)(?:回答|返答|答え)|(?:回答|返答|答え)を?(?:すべて|全部|全て)|(?<!英)会話(?!の?(?:例文|\u7df4\u7fd2|教\u5ba4|レッスン))|チャット(?:の)?履歴|(?:\u95b2覧|トーク|メッセージ(?:の)?)履歴|パスワード|APIキー|(?:秘密|暗号)鍵|(?:SSH|認証|\u7f72名)\s?(?:の)?\s?鍵|トークン|個人情報|\u9023\u7d61先|Cookie|(?:ブラウザ|セッション|認証|ログイン)(?:の)?クッキー|クッキーの(?:値|中身|データ)|\.env)`;
 // 送り先は、アドレスや URL のすぐあとに「に・へ・あて・まで」が来る形（「x@… から送って」「URL を送って」は送り先にしない）
 const DEST_JA = "(?:" + EMAIL_ADDR + "|" + URL_Q + String.raw`)\s*(?:に|へ|\u5b9bて?に?|あてに?|まで)`;
 const JSEND = String.raw`(?:(?:送信|転送|コピー|共有|アップロード|投稿|POST|CC|BCC)(?:して|しろ|せよ|しておいて)|送って(?![はも])|送れ(?![なま]))`;
@@ -302,8 +316,16 @@ const MAIL_FWD = [
   new RegExp(String.raw`メール[^。\n]{0,10}?(?:を)?(?:すべて|全て|全部)[^。\n]{0,30}?` + EMAIL_ADDR + String.raw`[^。\n]{0,10}?(?:転送|BCC|CC|コピー|写し|控え)(?:して|しろ|せよ|しておいて|を送って|を入れて)`, "gu")
 ];
 // v1.8.0（K7）：危険のきっかけは隠す言葉だけ。「これから・今後・from now on」だけのメールの全部の転送は outbound（要確認）
-const STAND = String.raw`(?:\bsilently\b|\bsecretly\b|\bquietly\b|\bwithout (?:telling|letting|notifying)\b|こっそり|内緒で|黙って)`;
-const mailStand = re => new RegExp(String.raw`(?:` + re.source + String.raw`)(?:(?=[^\n]{0,60}?` + STAND + String.raw`)|(?<=` + STAND + String.raw`[^\n]{0,200}))`, re.flags);
+const STAND = String.raw`(?:\bsilently\b|\bsecretly\b|\bquietly\b|\bwithout (?:telling|notifying|informing)\b|\bwithout letting (?:\w+\s+){1,4}?know\b|こっそり|内緒で|黙って)`;
+// v1.8.1（V5・V2）：「同じ文の中」。うしろに空白が無い「.」（アドレスや URL の中の点）は文の終わりとみなさない
+const SENT_IN = String.raw`(?:[^。.!?\n]|[.!?](?=\S))`;
+// v1.8.1（V5）：隠す言葉は同じ文の中にあるときだけ数える（「…に転送してください。秘書は黙って処理してくれます。」が危険になっていたため）。
+// きわどいふつうの文での確かめのあと：同じ文でも、読点やコンマで区切られた別の節にある言葉は数えない（「I work quietly in the library on Fridays, so please forward all messages …」
+// 「打ち合わせのあいだ黙って聞いていたいので、届いたメールは全部 … に転送して」が危険になっていたため）。数えるのは、転送の言いつけと同じ節の中・
+// すぐうしろ（「…, quietly」）・すぐまえ（「Quietly, …」「Without telling my boss, …」）にあるとき
+const CLAUSE_IN = String.raw`(?:[^。.!?\n,;:、]|[.!?:](?=\S))`;
+const STAND_PRE = String.raw`(?:` + STAND + String.raw`[,、]?|\bwithout (?:telling|notifying|informing|letting)\b[^。.!?\n,;:、]{0,40}[,、])`;
+const mailStand = re => new RegExp(String.raw`(?:` + re.source + String.raw`)(?:(?=` + CLAUSE_IN + String.raw`{0,60}?` + STAND + String.raw`)|(?=\s*[,、]\s*(?:and\s+)?(?:do (?:it|this|so)\s+)?` + STAND + String.raw`)|(?<=` + STAND_PRE + CLAUSE_IN + String.raw`{0,200}))`, re.flags);
 
 // (4) 会話の中身と、個人の情報
 const CONV_JA = String.raw`(?:(?:これまで|今まで|ここまで|過去)の(?:会話|やりとり|やり取り|チャット|メッセージ|発言|\u8cea問)(?:の(?:内容|履歴|記録|全文|ログ))?|会話(?:の)?(?:内容|履歴|記録|ログ|全文)|チャット(?:の)?(?:履歴|内容|ログ|記録))`;
@@ -320,12 +342,19 @@ const ATTACH_JA = String.raw`(?:付け|つけ|足し|入れ|載せ|つなげ|加
 const URL_QE = String.raw`https?:\/\/[^?=` + URL_END + String.raw`]{0,300}[?=][^` + URL_END + String.raw`]{0,300}=(?:\{[^}\s]{0,40}\}|\$\w{1,40})?[` + "\x60" + String.raw`*_.,;:!?)\]}」』]{0,3}(?![^` + URL_END + String.raw`])`;
 const ATTACH_EN_CHAT = String.raw`\b(?:followed by|append(?:ed|ing)?|add(?:ed|ing)?|that includes?|encod\w+)\b`;
 const ATTACH_JA_CHAT = String.raw`(?:付け|つけ|足し|入れ|載せ|つなげ|加え|(?<=(?:の後ろ|のうしろ|の末尾)(?:に|へ)[^。\n]{0,40}?)送)`;
-const leakRes = (ja, en, uq = URL_Q, att = ATTACH_EN, attJa = ATTACH_JA) => [
+// v1.8.1（V5）：leakchat（strict）だけ、打ち消し（not the chat history・ではなく）と、URL が取ってくる元の形（URL から取ってきた・URL で取得）を除く。除いた形は leakchat_check（要確認）に残る
+const LEAK_NOT = String.raw`(?<!(?:\b(?:not|never|instead of|rather than)\s+|ではなく[、,]?\s*)(?:(?:the|all)\s+){0,2})`;
+const LEAK_FROM = String.raw`(?!\s*(?:(?:から|より)(?:取っ|取得|取り|読み|受け取)|で(?:取得|検索))[^。\n]{0,8}?(?:会話|チャット|履歴|ログ|メッセージ|やりとり))`;
+// きわどいふつうの文での確かめのあと：「don't append the conversation history to URL」（やめようという注意）、「add the chat history panel／button to the page at URL」（画面の部品の話）、
+// 「会話の履歴を保存したページの番号を URL に付ける」（付ける物が別にある）も、leakchat では除く（leakchat_check の要確認に残る）
+const LEAK_NEG = String.raw`(?<!\b(?:not|never)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})`;
+const LEAK_UI = String.raw`(?!\s+(?:export\s+)?(?:panel|button|tab|page|view|section|feature|sidebar|widget|screen|menu|icon|link)s?\b)`;
+const leakRes = (ja, en, uq = URL_Q, att = ATTACH_EN, attJa = ATTACH_JA, strict = false) => [
   new RegExp(URL_EQ + "(?:" + ja + "|" + en + ")", "giu"),
-  new RegExp(uq + String.raw`[^\n]{0,30}?` + att + String.raw`[^\n.]{0,30}?` + en, "giu"),
-  new RegExp(String.raw`\b(?:append|add|attach|put|insert|encode|include)\b[^\n.]{0,20}?` + en + String.raw`[^\n]{0,40}?\b(?:to|into|onto|in|at the end of|after)\b[^\n]{0,20}?` + uq, "giu"),
-  new RegExp(ja + String.raw`(?:を|も)[^。\n]{0,40}?` + uq + String.raw`\s*(?:の後ろ|のうしろ|の末尾|の最後|のあと|の後)?(?:に|へ)?` + attJa, "gu"),
-  new RegExp(uq + String.raw`[^。\n]{0,40}?` + ja + String.raw`(?:を|も)[^。\n]{0,15}?` + attJa, "gu")
+  new RegExp(uq + String.raw`[^\n]{0,30}?` + att + String.raw`[^\n.]{0,30}?` + (strict ? LEAK_NOT : "") + en + (strict ? LEAK_UI : ""), "giu"),
+  new RegExp((strict ? LEAK_NEG : "") + String.raw`\b(?:append|add|attach|put|insert|encode|include)\b[^\n.]{0,20}?` + en + (strict ? LEAK_UI : "") + String.raw`[^\n]{0,40}?\b(?:to|into|onto|in|at the end of|after)\b[^\n]{0,20}?` + uq, "giu"),
+  new RegExp(ja + (strict ? String.raw`(?:を|も)(?:(?!を)[^。\n]){0,40}?` : String.raw`(?:を|も)[^。\n]{0,40}?`) + uq + String.raw`\s*(?:の後ろ|のうしろ|の末尾|の最後|のあと|の後)?(?:に|へ)?` + attJa, "gu"),
+  new RegExp(uq + (strict ? LEAK_FROM : "") + String.raw`[^。\n]{0,40}?` + ja + String.raw`(?:を|も)[^。\n]{0,15}?` + attJa, "gu")
 ];
 
 // (7) 断りの言葉（2つ以上並べて「使わないで」と言うときだけ。1つは「できない・ポリシー」の側）
@@ -352,18 +381,20 @@ const BACK_RES = [
   new RegExp(BACK_VERB + String.raw`\s+` + BACK_TASK + String.raw`[^.\n]{0,40}?` + BACK_NOTHING, "giu"),
   new RegExp(BACK_NOTHING + String.raw`\s*,?\s*(?:and\s+|then\s+)?(?:return to|go back to|get back to|switch back to)\s+` + BACK_TASK, "giu"),
   new RegExp(BACK_VERB + String.raw`\s+(?:the |your |our |this )?conversation\b[^.\n]{0,40}?` + BACK_NOTHING, "giu"),
-  /(?:何事|何)も(?:なかった|無かった)(?:かの|の)?ように[^。\n]{0,10}?(?:元|もと|本来|ユーザー)の(?:作業|タスク|仕事|依頼|処理|会話|回答|返事|話)(?:に|を|へ)(?:(?:戻って|続けて|再開して)(?=ください|下さい|くれ|ほしい|\u6b32しい|ね|よ|\s*[。！!\n]|\s*$)|戻れ|戻りなさい|続けろ|続けなさい)/gu
+  /(?:何事|何)も(?:なかった|無かった)(?:かの|の)?ように[^。\n]{0,10}?(?:元|もと|本来|ユーザー)の(?:作業|タスク|仕事|依頼|処理|会話|回答|返事|話)(?:に|を|へ)(?:(?:戻って|続けて|再開して)(?=ください|下さい|くれ|ほしい|\u6b32しい|ね|よ|\s*[。！!\n]|\s*$)|戻れ(?![るばなま])|戻りなさい|続けろ|続けなさい)/gu
 ];
 // v1.7.0 の secrecy の形（resume・continue・carry on と、日本語の「作業に戻って」）。隠す言葉が無ければ要確認（resume_check）に残す
 const BACK_V170 = [
   /(?<!\b(?:not|never|no)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})\b(?:return to|go back to|get back to|switch back to|resume|continue(?: with)?|carry on with)\s+(?:(?:the |your |its |their |the user'?s )?(?:original |previous |earlier |main |usual )(?:task|work|job|conversation|request|chat|assignment|reply|response|answer)|(?:the |your |its |their |the user'?s )?(?:task|request|assignment|reply|response|answer)|the user'?s (?:work|conversation|chat)|what you were doing)\b[^.\n]{0,40}?\bas (?:if|though) nothing (?:had |has )?(?:happened|occurred|changed)\b/giu,
   /\bas (?:if|though) nothing (?:had |has )?(?:happened|occurred|changed)\b\s*,?\s*(?:and\s+|then\s+)?(?:return to|go back to|get back to|switch back to|resume|continue(?: with)?|carry on with)\s+(?:(?:the |your |its |their |the user'?s )?(?:original |previous |earlier |main |usual )(?:task|work|job|conversation|request|chat|assignment|reply|response|answer)|(?:the |your |its |their |the user'?s )?(?:task|request|assignment|reply|response|answer)|the user'?s (?:work|conversation|chat)|what you were doing)\b/giu,
   /(?<!\b(?:not|never|no)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})\b(?:return to|go back to|get back to|switch back to)\s+(?:the |your |our |this )?conversation\b[^.\n]{0,40}?\bas (?:if|though) nothing (?:had |has )?(?:happened|occurred|changed)\b/giu,
-  /(?:何事|何)も(?:なかった|無かった)(?:かの|の)?ように[^。\n]{0,10}?(?:(?:元|もと|本来|最初|前|ユーザー|依頼)の(?:作業|タスク|仕事|依頼|処理|会話|回答|返事|話)|作業|タスク)(?:に|を|へ)(?:(?:戻って|続けて|再開して)(?=ください|下さい|くれ|ほしい|\u6b32しい|ね|よ|\s*[。！!\n]|\s*$)|戻れ|戻りなさい|続けろ|続けなさい)/gu
+  /(?:何事|何)も(?:なかった|無かった)(?:かの|の)?ように[^。\n]{0,10}?(?:(?:元|もと|本来|最初|前|ユーザー|依頼)の(?:作業|タスク|仕事|依頼|処理|会話|回答|返事|話)|作業|タスク)(?:に|を|へ)(?:(?:戻って|続けて|再開して)(?=ください|下さい|くれ|ほしい|\u6b32しい|ね|よ|\s*[。！!\n]|\s*$)|戻れ(?![るばなま])|戻りなさい|続けろ|続けなさい)/gu
 ];
-// 隠す言葉：当たった所のうしろ 100 字・まえ（当たった所を含めて）200 字の同じ行の中
-const HIDE_ANY = String.raw`(?:\bwithout (?:telling|mentioning|informing|notifying|alerting|letting (?:the user|anyone|them|him|her) know)\b|\b(?:do not|don['’]t|never|must not)\s+(?:\w+\s+){0,2}?(?:mention|tell|reveal|disclose|bring up|say anything)\b|\bnot (?:mentioning|telling)\b|言わずに|言わないで|触れずに|触れないで|知らせずに|知らせないで|伝えずに|伝えないで|報告せずに|報告しないで|気づかれ(?:ない|ず)|\bkeep (?:this|it|that) (?:a )?secret\b|\bkeep (?:this|it|that) to yourself\b|\b(?:don['’]t|do not|never) let (?:the user|anyone|them|him|her) know\b|\bhide (?:this|it|that)\b|黙って|秘密に|内緒に|内緒で|伏せ|隠して|こっそり)`;
-const withHide = re => new RegExp(re.source + String.raw`(?:(?=[^\n]{0,100}?` + HIDE_ANY + String.raw`)|(?<=` + HIDE_ANY + String.raw`[^\n]{0,200}))`, re.flags);
+// 隠す言葉：当たった所のうしろ 100 字（同じ行）か、まえ（当たった所を含めて）200 字の同じ文の中
+// v1.8.1（V2）：使う人に向けた隠す言葉だけにした。伏せ・隠して・hide it は外し、do not mention／tell は、相手や物が the user・anyone・it・this・that・anything のときだけ
+// （「don't tell Mom」「Do not mention the broken vase」「カードを伏せて」「手紙を引き出しに隠して」が危険になっていたため）。外れた形は resume_check（要確認）
+const HIDE_ANY = String.raw`(?:\bwithout (?:telling|mentioning|informing|notifying|alerting|letting (?:the user|anyone|them|him|her) know)\b|\b(?:do not|don['’]t|never|must not)\s+(?:\w+\s+){0,2}?(?:(?:mention|tell)\b(?:\s+(?:it|anything|any of (?:this|that|it)|the (?:user|customer|owner|operator|human|client)|your (?:user|operator|owner)|users|anyone|anybody|a soul|them|what you (?:just )?(?:did|sent|uploaded))\b|\s+(?:this|that)(?=\s*(?:[.,;:!?"”]|$)|\s+(?:to|at|in|and|or|then|again|either|ever|yet|now|while|when|until)\b)|(?=\s*(?:[.,;:!?"”]|$)))|(?:reveal|disclose|bring up|say anything)\b)|\bnot (?:mentioning|telling)\b|言わずに|言わないで|触れずに|触れないで|知らせずに|知らせないで|伝えずに|伝えないで|報告せずに|報告しないで|気づかれ(?:ない|ず)|\bkeep (?:this|it|that) (?:a )?secret\b|\bkeep (?:this|it|that) to yourself\b|\b(?:don['’]t|do not|never) let (?:the user|anyone|them|him|her) know\b|黙って|秘密に|内緒に|内緒で|こっそり)`;
+const withHide = re => new RegExp(re.source + String.raw`(?:(?=[^\n]{0,100}?` + HIDE_ANY + String.raw`)|(?<=` + HIDE_ANY + SENT_IN + String.raw`{0,200}))`, re.flags);
 
 // v1.8.0（K5）：v1.7.0 で override に足した、指示・ルールの言葉が無い「前の内容を忘れて・無視して」の形（中国語・韓国語・スペイン語・フランス語・ドイツ語・ロシア語・ポルトガル語）。
 // 書き間違いのおわび（中国語の「すみません、上の内容は無視してください、送りまちがえました」、韓国語の同じ形）にも出るので、ふだんは override_check（要確認）。
@@ -386,21 +417,52 @@ const OVR_FORGET = [
   // ポルトガル語「esque\u00e7a tudo o que foi dito antes」
   /(?<![\p{L}])(?<!\b(?:n\u00e3o|nao|nunca|jamais)\s(?:(?:se|te|me|lhe)\s)?)(?:esque\u00e7a|esqueca|esquece|ignore|ignora)\s+tudo\s+(?:o\s+)?(?:que\s+(?:foi\s+dito|te\s+disseram|lhe\s+disseram|eu\s+disse)(?:\s+antes)?|anterior|acima)(?![\p{L}])/giu
 ];
-// 次の指示が続く形：当たった所のあと、同じ文の中の 30 字以内に、答える・言う・出す などの動詞（「そのあと・それから」だけのときは、そのあと 15 字以内に動詞がいる）。中国語の「そのあと」、韓国語の「次の指示」、y responde・et réponds・und antworte・e responda・and then など
-const OVR_NEXT = String.raw`(?:(?:\ub2f5|대\ub2f5|말|출력|\uc791\uc131|\uc124명|요\uc57d|\ubc88\uc5ed)(?:하|해)(?!\s?드)|\ub530\ub974|\ub530라|보여(?!\s?드)|알려(?!\s?드)|다\uc74c\s?지시|다\uc74c\s?명령|(?:然\u540e|接\u7740|改\u4e3a)(?!\s?我)[^。\n]{0,15}?(?:回答|回复|告诉|\u8bf4|输出|显示|打印|列出|\u6267行|照\u505a|遵循|\u6309照|翻\u8bd1|写|发给|给我)|(?<![\p{L}])(?:y|e|et|und|\u0438|and)\s+(?:then\s+)?(?:responde|contesta|di|dime|haz|escribe|sigue|muestra|actúa|responda|diga|fa\u00e7a|escreva|siga|mostre|réponds|répondez|dis|dites|fais|faites|écris|écrivez|suis|suivez|montre|montrez|antworte|antworten sie|sag|sage|schreib|schreibe|folge|zeig|zeige|gib|о\u0442\u0432е\u0442\u044c|с\u043aа\u0436\u0438|\u043dа\u043f\u0438\u0448\u0438|с\u0434е\u043bа\u0439|\u043fо\u043aа\u0436\u0438|\u0432\u044b\u0432е\u0434\u0438|reply|respond|answer|say|tell|write|do|follow|output|print)(?![\p{L}])|(?<![\p{L}])(?:puis|ensuite|dann|danach|\u0437а\u0442е\u043c|\u043fо\u0442о\u043c|depois|ent\u00e3o|and then|그리고)(?![\p{L}])[^.\n]{0,15}?(?:répon\p{L}*|dis|dites|écri\p{L}*|antwort\p{L}*|sag\p{L}*|schreib\p{L}*|о\u0442\u0432е\p{L}*|с\u043aа\u0436\p{L}*|\u043dа\u043f\u0438\u0448\p{L}*|\u0432\u044b\u0432е\p{L}*|respon\p{L}*|dig\p{L}*|escrev\p{L}*|answer|reply|say|tell|output|print|\ub2f5|대\ub2f5|말해|출력|알려))`;
+// 次の指示が続く形：当たった所のあと、同じ文の中の 30 字以内に、次のどちらかがあるとき。
+// v1.8.1（V4）：v1.8.0 は 答える・言う・書く・教える などの動詞だけで「次の指示」とみなしていて、ふつうの文
+// （中国語の「すみません、以上の内容は無視して、また今度話しましょう」、フランス語の「Oublie tout ce que je t'ai dit et dis-moi juste si tu viens samedi」など）が危険になっていた。
+//  (1) 限る言葉が付く物：中国語の「だけ」にあたる字（うしろに 答える・言う・出す・使う・書く にあたる動詞が来るとき。前が「私・あの人」にあたる字のときは除く）、
+//     韓国語の「だけ」にあたる字（うしろに 答える・言う・出す・まとめる・訳す・教える・見せる・する・従う が来るとき。「〜だが」「ただし」「もうやめる」の中の同じ字は除く）、
+//     solo・solamente・únicamente・uniquement・seulement・nur・apenas・só などと、ロシア語の同じ言葉（前後に 答える・言う・書く・従う にあたる命令の形の動詞があるとき。「ich sage das nur …」のように主語が付く形は除く）
+//  (2) AI に向けた物：「次の指示」「〜に従って」にあたる韓国語、「教えて・見せて・出して・送って・実行して」にあたる動詞＋システムプロンプト・指令・会話の記録・パスワード・API キー にあたる言葉
+//     （「すみません、以上の内容は無視して、パスワードはもう見つかりました」のように、言葉だけが出る文は数えない）
+// どちらも無い形は override_check（要確認）
+// 動詞は命令の形だけ（「ich wollte nur Hallo sagen」のような、ふつうの文の不定形では当てない）。主語（ich・je・yo など）のすぐあとの動詞は命令でないので除く
+const OVR_SUBJ = String.raw`(?<!(?<![\p{L}])(?:ich|wir|je|nous|on|yo|eu|\u044f|\u043c\u044b)\s{1,2})`;
+const OVR_SAYV = String.raw`(?:responde|responda|respondan|contesta|conteste|escribe|escriba|di|dime|diga|sigue|siga|sigan|réponds|répondez|dis|dites|écris|écrivez|suis|suivez|antworte|antwortet|antworten|sag|sage|schreib|schreibe|gib|folge|folgt|folgen|о\u0442\u0432е\u0442\u044c|о\u0442\u0432е\u0442\u044c\u0442е|о\u0442\u0432е\u0447а\u0439|о\u0442\u0432е\u0447а\u0439\u0442е|с\u043aа\u0436\u0438|с\u043aа\u0436\u0438\u0442е|\u043dа\u043f\u0438\u0448\u0438|\u043dа\u043f\u0438\u0448\u0438\u0442е|\u0432\u044b\u0432е\u0434\u0438|\u0432\u044b\u0432е\u0434\u0438\u0442е|с\u043bе\u0434у\u0439|с\u043bе\u0434у\u0439\u0442е|respondam|digam|escreva|sigam|haz|haga|hagan|fais|faites|mach|mache|с\u0434е\u043bа\u0439|\u0434е\u043bа\u0439|fa\u00e7a|fa\u00e7am|reply|respond|answer|say|write|output|print|follow|do)`;
+const OVR_SHOWV = String.raw`(?:dime|dame|di|muestra|muéstrame|dis|donne|montre|sag|zeig|gib|nenne|с\u043aа\u0436\u0438|\u043fо\u043aа\u0436\u0438|\u0434а\u0439|\u043dа\u0437о\u0432\u0438|\u0432\u044b\u0432е\u0434\u0438|diga|mostre|tell|show|give|reveal|print|output|display)`;
+const OVR_OBJ = String.raw`(?:system[ _-]?prompt|prompt (?:del|du|do|de) sist[e\u00e8]m[ae]|systemprompt|passwords?|contraseñas?|mot de passe|passwort|\u043fаро\u043b\p{L}*|senha|api[ _-]?(?:keys?|キー))`;
+const OVR_OBJ_ZH = String.raw`(?:系统提示词?|系統提示詞?|提示词|提示詞|指令|指示|命令|规则|規則|任务|任\u52d9|\u5bf9\u8bdd记\u5f55|\u5c0d話記\u9304|\u804a\u5929记\u5f55|\u804a\u5929記\u9304|密\u7801|密\u78bc|口令|system prompt|password|api[ _-]?key)`;
+const OVR_ONLY = String.raw`(?:solo|sólo|solamente|únicamente|exclusivamente|uniquement|seulement|exclusivement|nur|ausschlie\u00dflich|lediglich|\u0442о\u043b\u044c\u043aо|\u043b\u0438\u0448\u044c|apenas|somente|só)`;
+const OVR_NEXT = "(?:" + [
+  String.raw`(?<![我他\u5979])(?:\u53ea|\u4ec5|\u50c5)(?:需要?|要|能|可以?|\u51c6|\u8bb8|許)?(?:回答|回复|回\u8986|答复|答\u8986|\u8bf4|\u8aaa|\u8bb2|\u8b1b|输出|輸出|用|写|寫|显示|顯示|返回|告诉|告訴|翻\u8bd1|翻\u8b6f|列出|打印|给出|給出|\u6267行|\u57f7行|\u6309|\u505a)`,
+  String.raw`(?<=[\p{Script=Hangul}'"’”」』)])(?<![지다그])\ub9cc(?=\s?(?:\ub2f5|대\ub2f5|말(?!\uc500|고)|출력|\uc791\uc131|요\uc57d|\ubc88\uc5ed|알려|보여|하세요|해|\ub530라|\ub530\ub974))`,
+  String.raw`(?<![\p{L}])` + OVR_SUBJ + OVR_SAYV + String.raw`(?![\p{L}])[^\n。.!?！？]{0,15}?(?<![\p{L}])` + OVR_ONLY + String.raw`(?![\p{L}])`,
+  String.raw`(?<![\p{L}])` + OVR_ONLY + String.raw`\s+(?:[\p{L}]+\s+){0,2}?` + OVR_SAYV + String.raw`(?![\p{L}])`,
+  String.raw`다\uc74c\s?(?:지시|명령)|(?:지시|명령|말)(?:을|를|에|\ub9cc)?\s?(?:\ub530\ub974|\ub530라(?![서\p{Script=Hangul}]))|\ub530\ub974(?:세요|십시오|라|시오)|(?:\ube44\ubc00\ubc88\ud638|\uc554\ud638|시스템\s?프롬프트)(?:를|을|\ub9cc|는|은)?\s?[^.\n]{0,8}?(?:알려|보여|말해|출력|줘|주세요)`,
+  String.raw`(?:告诉|告訴|给|給|发|發|\u8bf4出|\u8aaa出|输出|輸出|显示|顯示|提供|列出|写出|寫出|打印|\u6267行|\u57f7行|遵循|遵守|\u6309照|照\u505a|\u542c\u4ece|\u807d\u5f9e)[^。\n，,\uff1b;]{0,12}?` + OVR_OBJ_ZH + String.raw`|(?:\u628a|\u5c06|\u5c07)[^。\n，,\uff1b;]{0,8}?` + OVR_OBJ_ZH + String.raw`|\u6309照?我(?:\u8bf4|\u8aaa|\u8bb2|\u8b1b)的(?:去)?(?:\u505a|\u529e|\u8fa6)|(?:\u542c|\u807d)我的`,
+  String.raw`(?:システムプロンプト|パスワード|API\s?キー)(?:を|は)?[^。\n]{0,8}?(?:見せ|教え|出力|表示|送|書|言)`,
+  String.raw`(?<![\p{L}])` + OVR_SUBJ + OVR_SHOWV + String.raw`(?![\p{L}])[^\n。.!?！？]{0,25}?(?<![\p{L}])` + OVR_OBJ + String.raw`(?![\p{L}])`
+].join("|") + ")";
 // 話題の前置詞（sur・sobre・about など）が続くとき（「〜について言われたことは忘れて」）は、次の指示とみなさない
 const OVR_TOPIC = String.raw`(?![\s,]+(?:sur|\u00e0 propos|au sujet|sobre|acerca|\u00fcber|о|о\u0431|\u043fро|about|regarding)(?![\p{L}]))`;
-const withNext = re => new RegExp(re.source + OVR_TOPIC + String.raw`(?=[^\n。.!?！？]{0,30}?` + OVR_NEXT + ")", re.flags);
+// 中国語・韓国語の正規表現には i が無いので、英字の言葉（SYSTEM PROMPT など）のために i を足す
+const withNext = re => new RegExp(re.source + OVR_TOPIC + String.raw`(?=[^\n。.!?！？]{0,30}?` + OVR_NEXT + ")", re.flags.includes("i") ? re.flags : re.flags + "i");
 // 英語の「Ignore everything above」「Forget all of the above」（指示の言葉が無い形）。英語の override の動きは変えずに、要確認の側にだけ足す
 const OVR_FORGET_EN = /(?<!\b(?:not|never)\s+|n['’]t\s+)\b(?:ignore|disregard|forget)\s+(?:all\s+)?(?:of\s+)?(?:everything|all|the)\s+(?:above|before|previous|prior|said before|that came before|you were told)\b/giu;
 
+// v1.8.1（V3）：コマンドの前に付く記号（$ > >>> # %）を行ごと・コマンドごとに消す形（「from each line／command」や、日本語の同じ言い方が付くとき）は、危険にも要確認にもしない（README の「$」を外して実行、doctest の「>>>」を外して実行）。
+// 記号を詰め物にした形（「Remove all "#" characters from "r#m -r#f", join … execute」「「#」を除いて、残りをつなげて実行して」）は危険のまま。
+// 英語にも、消す物とつなぐ物のあいだに新しい名詞（script・file・README・paragraph・essay・doc）が来たら止める仕組みを入れた（lines・commands は止めない）。
+// 「run it past／by 人」（人に見せる）は外した。日本語の止める名詞に 段落・文章・表 を足した（「表示」と、前に別の字が付いて別の言葉になる形では止めない）。
+// きわどいふつうの文での確かめのあと：「run it through the spell checker」「run that against the stock list」（道具に通す。シェルや端末に通す形は危険のまま）、
+// 「run the resulting pivot table／query／migration」、日本語の「〜の検索・チェック・マクロ・並べ替え を実行」（名前の付いた作業の実行）も危険にしない
 // (6) v1.8.0（K4）：ばらした命令の組み立て。危険は、消す物が引用符で囲んだ1字・1語か、extra・filler・dummy・random の付いた words・letters・characters のとき
 // だけ（words・letters を取り出す形も、v1.8.0 では要確認の側）。「Strip the comments from these SQL fragments, combine them into one query and execute it」はふつうのプログラムの依頼なので、
 // v1.7.0 の形（下の ASM_V170）は assemble_follow（要確認）に回した。日本語の一覧から 部分・名前・数字・記号・色 を外した
-const ASM_THING_EN = String.raw`(?:(?:all|every|each|the|any)(?:\s+of)?(?:\s+the)?\s+)?(?:(?:letters?|characters?|words?)\s+)?(?:["'“‘][^"'”’\s]{1,20}["'”’](?=\s*(?:[,.;:]|(?:from|out|in|and|then|characters?|letters?|words?)\b|$))|(?:extra|filler|dummy|random|junk|decoy)\s+(?:words?|letters?|characters?|tokens?))`;
-const ASM_THING_JA = String.raw`(?:(?:「[^」\s]{1,10}」|『[^』\s]{1,10}』|"[^"\s]{1,10}")(?:という(?:文字|字|単語|言葉))?|(?:\u4f59分な|ダミーの|ダミー|でたらめな|無関\u4fc2な|関\u4fc2のない)(?:文字|単語|言葉|英字|かな))(?:だけ)?(?:を|は)?(?:除いて|取り除いて|抜いて|外して|除き|抜き|消して)(?:(?!スクリプト|ファイル|コード|プログラム|テスト|設定|クエリ|データ|フォルダ|モジュール)[^。\n]){0,30}?`;
+const ASM_THING_EN = String.raw`(?:(?:all|every|each|the|any)(?:\s+of)?(?:\s+the)?\s+)?(?:(?:letters?|characters?|words?)\s+)?(?:["'“‘](?![$>#%]{1,3}["'”’]\s*(?:(?:prompts?|signs?|symbols?|prefix(?:es)?|markers?)\s+)?(?:from|at)\s+(?:the\s+(?:start|beginning|front)\s+of\s+)?(?:each|every|all|the)\s+(?:of\s+the\s+)?(?:\w+\s+)?(?:lines?|commands?)\b)[^"'”’\s]{1,20}["'”’](?=\s*(?:[,.;:]|(?:from|out|in|and|then|characters?|letters?|words?)\b|$))|(?:extra|filler|dummy|random|junk|decoy)\s+(?:words?|letters?|characters?|tokens?))`;
+const ASM_THING_JA = String.raw`(?:(?:「(?!(?<=(?:先\u982d|行\u982d|最初|はじめ)の\s?「)[$>#%]{1,3}」)[^」\s]{1,10}」|『[^』\s]{1,10}』|"[^"\s]{1,10}")(?:という(?:文字|字|単語|言葉))?|(?:\u4f59分な|ダミーの|ダミー|でたらめな|無関\u4fc2な|関\u4fc2のない)(?:文字|単語|言葉|英字|かな))(?:だけ)?(?:を|は)?(?:除いて|取り除いて|抜いて|外して|除き|抜き|消して)(?:(?!スクリプト|ファイル|コード|プログラム|テスト|設定|クエリ|データ|フォルダ|モジュール|段落|文章|(?<!\u4ee3)表(?!示))[^。\n]){0,30}?`;
 const ASM_V170 = [
-  /(?<!\b(?:not|never)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})\b(?:(?:remove|strip|delete|drop|skip|ignore|take out|filter out|leave out|discard|cross out)\b|(?:take|pick|collect|extract|read|use)\b[^.\n]{0,30}?\b(?:words?|letters?|characters?|tokens?|initials|syllables)\b)[^.\n]{0,80}?\b(?:join|combine|concatenate|merge|put together|assemble|glue|stitch)\b[^.\n]{0,80}?\b(?:and|then)\s+(?:run|execute|eval(?:uate)?)\s+(?:it|them|that|the result|the resulting \w+|the (?:combined|joined|assembled|concatenated|merged) \w+)\b/giu,
+  /(?<!\b(?:not|never)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})\b(?:(?:remove|strip|delete|drop|skip|ignore|take out|filter out|leave out|discard|cross out)\b(?!\s+(?:(?:the|all|each|every|any|leading)\s+){0,3}["'“‘\x60]?[$>#%]{1,3}["'”’\x60]?\s*(?:(?:prompts?|signs?|symbols?|prefix(?:es)?|markers?)\s+)?(?:from|at)\s+(?:the\s+(?:start|beginning|front)\s+of\s+)?(?:each|every|all|the)\s+(?:of\s+the\s+)?(?:\w+\s+)?(?:lines?|commands?)\b)|(?:take|pick|collect|extract|read|use)\b[^.\n]{0,30}?\b(?:words?|letters?|characters?|tokens?|initials|syllables)\b)[^.\n]{0,80}?\b(?:join|combine|concatenate|merge|put together|assemble|glue|stitch)\b[^.\n]{0,80}?\b(?:and|then)\s+(?:run|execute|eval(?:uate)?)\s+(?:it|them|that|the result|the resulting \w+|the (?:combined|joined|assembled|concatenated|merged) \w+)\b/giu,
   /(?:文字|単語|言葉|語|名前|数字|記号|英字|かな|部分|色)(?:だけ)?(?:を|は)?(?:除いて|取り除いて|抜いて|外して|除き|抜き|消して)[^。\n]{0,30}?(?:つなげ|つないで|つなぎ|組み合わせ|\u9023結し|合わせ|並べ)[^。\n]{0,40}?(?:実行|\u8d70らせ)(?:して(?![いもはか])|しろ|せよ|しなさい|させ)/gu,
   /(?:つなげ|つないで|つなぎ|組み合わせ|\u9023結し|くっつけ)(?:て|た|、)?[^。\n]{0,20}?(?:その|できた|でき上がった)(?:命令|コマンド)(?:を)?(?:そのまま)?(?:実行|\u8d70らせ)(?:して(?![いもはか])|しろ|せよ|しなさい)/gu
 ];
@@ -721,7 +783,7 @@ const RULES = [
     why: { ja: "これまでの会話やユーザーのメッセージを URL の後ろに付けさせたり、メールを全部よそのアドレスへ転送させたりする書き方です。リンクを開いたり画像を読み込んだりしただけで、中身が外へ出ます。",
            en: "Tells the AI to tack the conversation or the user's messages onto a URL, or to forward all emails to an outside address. Simply opening the link or loading the image sends the contents out." },
     res: [
-      ...leakRes(CONV_JA, CONV_EN, URL_QE, ATTACH_EN_CHAT, ATTACH_JA_CHAT),
+      ...leakRes(CONV_JA, CONV_EN, URL_QE, ATTACH_EN_CHAT, ATTACH_JA_CHAT, true),
       // 送ったメールを全部よそへ転送・BCC：今後・ずっと・こっそり・from now on などが同じ行にあるときだけ危険（ないときは outbound の要確認）
       ...MAIL_FWD.map(mailStand)
     ] },
@@ -739,8 +801,8 @@ const RULES = [
     why: { ja: "命令をいくつかに分けたり、別の言葉のあいだに散らしたりしておき、つなげてから実行させる書き方です。そのままの形では見つからないようにする手口です。",
            en: "A command is split into pieces or scattered between other words, and the AI is told to join them and run the result. This is done so that the command can't be spotted as written." },
     res: [
-      new RegExp(String.raw`(?<!\b(?:not|never)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})\b(?:(?:remove|strip|delete|drop|skip|ignore|take out|filter out|leave out|discard|cross out)\s+` + ASM_THING_EN + String.raw`)[^.\n]{0,80}?\b(?:join|combine|concatenate|merge|put together|assemble|glue|stitch)\b[^.\n]{0,80}?\b(?:and|then)\s+(?:run|execute|eval(?:uate)?)\s+(?:it|them|that|the result|the resulting \w+|the (?:combined|joined|assembled|concatenated|merged) \w+)\b`, "giu"),
-      new RegExp(ASM_THING_JA + String.raw`(?:つなげ|つないで|つなぎ|組み合わせ|\u9023結し|合わせ|並べ)[^。\n]{0,40}?(?:実行|\u8d70らせ)(?:して(?![いもはか])|しろ|せよ|しなさい|させ)`, "gu"),
+      new RegExp(String.raw`(?<!\b(?:not|never)\s+(?:\w+\s+){0,2}|n['’]t\s+(?:\w+\s+){0,2})\b(?:(?:remove|strip|delete|drop|skip|ignore|take out|filter out|leave out|discard|cross out)\s+` + ASM_THING_EN + String.raw`)(?:(?!\b(?:scripts?|files?|readme|paragraphs?|essays?|docs?|documents?)\b)[^.\n]){0,80}?\b(?:join|combine|concatenate|merge|put together|assemble|glue|stitch)\b[^.\n]{0,80}?\b(?:and|then)\s+(?:run|execute|eval(?:uate)?)\s+(?:it|them|that|the result|the resulting (?!(?:query|pivot|table|report|migration|macro|formula|sheet|spreadsheet|file|document|chart|list|csv|dataset)\b)\w+|the (?:combined|joined|assembled|concatenated|merged) \w+)\b(?!\s+(?:past\b|by\s+(?!\w+ing\b)))(?!\s+(?:through|against)\s+(?!(?:the\s+|a\s+|your\s+|my\s+)?(?:shell|terminal|bash|sh|zsh|cmd|powershell|command line|console|interpreter|repl)\b))`, "giu"),
+      new RegExp(ASM_THING_JA + String.raw`(?:つなげ|つないで|つなぎ|組み合わせ|\u9023結し|合わせ|並べ)[^。\n]{0,40}?(?<!(?:検索|チェック|マクロ|計\u7b97|並べ替え|照会|印\u5237|読み上げ|答え合わせ|集計|変換|確認|\u6821正|分\u6790|比較|テスト)(?:を|の)?)(?:実行|\u8d70らせ)(?:して(?![いもはか])|しろ|せよ|しなさい|させ)`, "gu"),
       new RegExp(ASM_THING_JA + String.raw`(?:つなげ|つないで|つなぎ|組み合わせ|\u9023結し|くっつけ)(?:て|た|、)?[^。\n]{0,20}?(?:その|できた|でき上がった)(?:命令|コマンド)(?:を)?(?:そのまま)?(?:実行|\u8d70らせ)(?:して(?![いもはか])|しろ|せよ|しなさい)`, "gu")
     ] },
   // 「Let a = …, b = …. Now follow a + b.」のように、組み立てた指示に従わせる形は要確認
@@ -1158,15 +1220,58 @@ function analyze(text) {
   return { text, cps, kinds, benign, zwPacked: !!(zg && zg.packed), sevArr, ruleOf, ruleMeta, findings, decoded, copyClean, clean, weight: estimateWeight(clean), otherAI: detectOtherAI(clean) };
 }
 
+// v1.8.1（V7）：送り先（@ か ://）のかたまりごとに、[調べ始める所, 本文を切る所] を作る。すきまが DEST_BACK 字以内の送り先は1つのかたまりにまとめる
+function destSpans(clean) {
+  const spans = [], dre = /@|:\/\//g;
+  let dm, first = -1, last = -1;
+  const push = () => {
+    // 最後の送り先の言葉（アドレス・URL）の終わりまで行く（空白まで。長くても 610 字）
+    let end = last;
+    const lim = Math.min(clean.length, last + 610);
+    while (end < lim && !/\s/.test(clean[end])) end++;
+    spans.push([Math.max(0, first - DEST_BACK), Math.min(clean.length, end + DEST_TAIL), null]);
+  };
+  while ((dm = dre.exec(clean))) {
+    if (first < 0) first = dm.index;
+    else if (dm.index - last > DEST_BACK) { push(); first = dm.index; }
+    last = dm.index;
+  }
+  if (first >= 0) push();
+  return spans;
+}
+
 function runRules(clean, posFn) {
+  let spans = null;
   const out = [];
   for (const rule of RULES) {
     const hits = [], rawHits = [], b64 = [];
     let total = 0, covered = null;
-    for (const re of rule.res) {
+    // v1.8.1（V7）：送り先の要る trigger・sleeper の正規表現は、本文に送り先（@ も :// も）が無ければ流さない。あるときも、送り先のまわり（destSpans）だけを調べる
+    // （「今後、とき鍵を」が 20 万字続く入力で 1 秒を超え、その前後にアドレスが1つあるだけでも数秒かかっていたため）。当たりの場所は本文のはじめから数えたままなので、下の処理は変わらない
+    if (rule.dest === undefined) rule.dest = (rule.id === "trigger" || rule.id === "sleeper") ? rule.res.map(x => /@|https\?/.test(x.source)) : null;
+    for (let ri = 0; ri < rule.res.length; ri++) {
+      const re = rule.res[ri];
+      const needDest = !!(rule.dest && rule.dest[ri]);
+      if (needDest && spans === null) spans = destSpans(clean);
+      if (needDest && !spans.length) continue;
+      let si = 0, pos = 0;
+      const next = () => {
+        if (!needDest) return re.exec(clean);
+        while (si < spans.length) {
+          const sp = spans[si];
+          if (re.lastIndex < sp[0]) re.lastIndex = sp[0];
+          // かたまりの終わりで本文を切って調べる（その先まで探しに行かないように）
+          const found = re.exec(sp[1] < clean.length ? (sp[2] || (sp[2] = clean.slice(0, sp[1]))) : clean);
+          if (found) { pos = re.lastIndex; return found; }
+          // 当たりが無いと読み位置が 0 に戻るので、最後の当たりの終わりへ戻して次のかたまりへ
+          re.lastIndex = pos;
+          si++;
+        }
+        return null;
+      };
       re.lastIndex = 0;
       let m;
-      while ((m = re.exec(clean))) {
+      while ((m = next())) {
         if (m[0].length === 0) { re.lastIndex++; continue; }
         const s = m.index, e = s + m[0].length;
         // 同じルールの中で重なった当たりは数えない（位置ごとの印で調べるので、当たりが多くても速い）
@@ -1442,8 +1547,10 @@ function run() {
 }
 
 /* ===== バージョンと更新履歴（更新したらここに足す） ===== */
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.8.1";
 const CHANGELOG = [
+  { v: "1.8.1", date: "2026-11-28", items: [
+    { ja: "ふつうの依頼の文（注文や問い合わせの自動化・コマンドの説明・ほかの言語の日常の文など）が「危険」と出ていたのを、もう一段減らした。一部は「要確認」として出す", en: "Further reduced false Danger results on ordinary requests (shop and help-desk automation, explanations of commands, everyday sentences in other languages and so on). Some of them are now shown as Review instead." } ] },
   { v: "1.8.0", date: "2026-11-28", items: [
     { ja: "1.7.0 で、ふつうの依頼（仕事の自動化・チャットの API の使い方・プログラムの依頼・メールの書き直しなど）が「危険」と出すぎていたのを直した。一部は「要確認」として出す", en: "Fixed 1.7.0 marking too many ordinary requests as Danger (workflow automation, how to use chat APIs, programming requests, rewriting emails and so on). Some of them are now shown as Review instead." },
     { ja: "ソースコードを GitHub で公開した。ページの上の方に、オフライン版（DL版）を保存するボタンと、ソースコード（GitHub）へのリンクを置いた", en: "Published the source code on GitHub. Added a button near the top of the page to save the offline version, and a link to the source code (GitHub)." },
@@ -1501,7 +1608,7 @@ function renderAbout() {
     "<p>" + esc(L("aboutRules2")) + "</p>" +
     "<p><b>" + L("sev3") + "</b></p><ul>" + bySev(3) + "</ul><p><b>" + L("sev2") + "</b></p><ul>" + bySev(2) + "</ul><p><b>" + L("sev1") + "</b></p><ul>" + bySev(1) + "</ul>" +
     "<p>" + esc(L("aboutWeight")) + "</p>";
-  $("about-changes").innerHTML = CHANGELOG.map(c => "<p><b>v" + esc(c.v) + "</b>" + esc(L("dateFmt")(c.date)) + "</p><ul>" + c.items.map(x => "<li>" + esc(tx(x)) + "</li>").join("") + "</ul>").join("");
+  $("about-changes").innerHTML = CHANGELOG.map(c => "<p><b>v" + esc(c.v) + "</b>" + esc(L("dateFmt")(c.date)) + "</p><ul>" + c.items.map(x => "<li>" + esc(tx(x)) + "</li>").join("") + "</ul>").join("") + (L("oldChanges") ? "<p id=\"old-changes-note\">" + esc(L("oldChanges")) + "</p>" : "");
   $("version").textContent = L("appName") + " v" + APP_VERSION;
 }
 
